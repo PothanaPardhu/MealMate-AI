@@ -148,6 +148,13 @@ the caller's session cookie. It is disabled unless
 `EVALUATION_TOKEN_ISSUANCE_ENABLED=true`; when enabled, it creates a persistent
 evaluation user and token in the database selected by the running server.
 
+Vercel Production requires `TRUSTED_PROXY_SECRET` as a server-only environment
+variable with at least 32 bytes. Do not prefix it with `NEXT_PUBLIC_`. The
+root `proxy.ts` adapter validates Vercel's `x-vercel-forwarded-for` value,
+overwrites caller-supplied forwarding headers, and forwards the trusted
+identity to the existing rate limiter. Missing or invalid proxy identity
+continues to the route and fails closed.
+
 ## Evaluation token
 
 This endpoint is disabled by default. Set the server-side
