@@ -409,6 +409,14 @@ tools through a server-only Streamable HTTP client; tools lazily connect using
 a per-request token and the authenticated session's user identity. The chat
 history is not persisted, and there is no chat UI yet.
 
+`APP_URL` remains the website's public origin and is used for same-origin
+security checks. Set `MCP_SERVER_URL` to the exact remote MCP endpoint when
+the Gemini bridge must use a separate service, for example
+`https://mcp.example.com/mcp`. The URL must be HTTPS in production, have no
+credentials/query/fragment, and use the exact `/mcp` path. The MCP request
+`Origin` remains the `APP_URL` website origin. When `MCP_SERVER_URL` is absent,
+local/non-production development falls back to `APP_URL` plus `/mcp`.
+
 When an MCP preview is returned, the model sees neither the raw confirmation ID
 nor the sealed approval handle. The handle is encrypted server-side and bound
 to the authenticated user and preview expiry. The future UI must present the

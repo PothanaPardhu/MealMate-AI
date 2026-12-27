@@ -55,6 +55,8 @@ describe("server-side authenticated MCP client", () => {
 
   beforeEach(() => {
     vi.stubEnv("APP_URL", "http://localhost:3000");
+    vi.stubEnv("MCP_SERVER_URL", "");
+    vi.stubEnv("NODE_ENV", "test");
     mocks.connect.mockReset().mockResolvedValue(undefined);
     mocks.listTools.mockReset().mockResolvedValue({
       tools: expectedToolNames.map((name) => ({ name })),
@@ -104,6 +106,75 @@ describe("server-side authenticated MCP client", () => {
     expect(mocks.close).toHaveBeenCalledOnce();
     expect(mocks.revokeToken).toHaveBeenCalledOnce();
     expect(mocks.revokeToken).toHaveBeenCalledWith(userId, token, database);
+  });
+
+  it("uses a configured remote MCP_SERVER_URL and sends the website APP_URL origin", async () => {
+    vi.stubEnv(
+      "MCP_SERVER_URL",
+      "https://twiggy-genie-7xj6.onrender.com/mcp",
+    );
+    vi.stubEnv("APP_URL", "https://website.example.com");
+    vi.stubEnv("NODE_ENV", "production");
+
+    const bridge = await createAuthenticatedMcpClient(
+      userId,
+      database as never,
+    );
+
+    expect(mocks.transportArguments[0]).toEqual(
+      new URL("https://twiggy-genie-7xj6.onrender.com/mcp"),
+    );
+    expect(mocks.transportArguments[1]).toMatchObject({
+      requestInit: {
+        headers: { Origin: "https://website.example.com" },
+      },
+    });
+    await bridge.close();
+  });
+
+  it("uses APP_URL plus /mcp for local fallback", async () => {
+    vi.stubEnv("APP_URL", "http://localhost:3000");
+    vi.stubEnv("MCP_SERVER_URL", "");
+
+    await createAuthenticatedMcpClient(userId, database as never);
+
+    expect(mocks.transportArguments[0]).toEqual(
+      new URL("http://localhost:3000/mcp"),
+    );
+    expect(mocks.transportArguments[1]).toMatchObject({
+      requestInit: {
+        headers: { Origin: "http://localhost:3000" },
+      },
+    });
+  });
+
+  it("fails closed in production when MCP_SERVER_URL is absent", async () => {
+    vi.stubEnv("MCP_SERVER_URL", "");
+    vi.stubEnv("NODE_ENV", "production");
+
+    await expect(
+      createAuthenticatedMcpClient(userId, database as never),
+    ).rejects.toBeInstanceOf(McpBridgeConfigurationError);
+    expect(mocks.createToken).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    "http://mcp.example.com/mcp",
+    "https://user@mcp.example.com/mcp",
+    "https://mcp.example.com/mcp?query=value",
+    "https://mcp.example.com/mcp?",
+    "https://mcp.example.com/mcp#fragment",
+    "https://mcp.example.com/mcp#",
+    "https://mcp.example.com/",
+    "https://mcp.example.com/mcp/",
+  ])("rejects invalid MCP_SERVER_URL %s", async (endpoint) => {
+    vi.stubEnv("MCP_SERVER_URL", endpoint);
+    vi.stubEnv("NODE_ENV", "production");
+
+    await expect(
+      createAuthenticatedMcpClient(userId, database as never),
+    ).rejects.toBeInstanceOf(McpBridgeConfigurationError);
+    expect(mocks.createToken).not.toHaveBeenCalled();
   });
 
   it("fails closed without an endpoint and does not issue a bearer token", async () => {

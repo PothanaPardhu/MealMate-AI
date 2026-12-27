@@ -15,7 +15,7 @@ export const MCP_REQUEST_TIMEOUT_MS = 8_000;
 
 export class McpBridgeConfigurationError extends Error {
   constructor() {
-    super("The local MCP endpoint configuration is invalid.");
+    super("The MCP endpoint configuration is invalid.");
     this.name = "McpBridgeConfigurationError";
   }
 }
@@ -32,13 +32,18 @@ export interface AuthenticatedMcpClient {
   close: () => Promise<void>;
 }
 
-function getMcpEndpoint(): URL {
-  const appUrl = process.env.APP_URL;
+interface McpConnectionConfig {
+  endpoint: URL;
+  websiteOrigin: string;
+}
+
+function parseWebsiteOrigin(appUrl: string | undefined): string {
   if (!appUrl) throw new McpBridgeConfigurationError();
 
   try {
     const origin = new URL(appUrl);
     if (
+      appUrl.trim() !== appUrl ||
       !["http:", "https:"].includes(origin.protocol) ||
       origin.username ||
       origin.password ||
@@ -48,10 +53,55 @@ function getMcpEndpoint(): URL {
     ) {
       throw new McpBridgeConfigurationError();
     }
-    return new URL("/mcp", origin.origin);
+    return origin.origin;
   } catch {
     throw new McpBridgeConfigurationError();
   }
+}
+
+function parseMcpServerUrl(value: string, production: boolean): URL {
+  if (value.trim() !== value) {
+    throw new McpBridgeConfigurationError();
+  }
+
+  try {
+    const endpoint = new URL(value);
+    if (
+      (production
+        ? endpoint.protocol !== "https:"
+        : !["http:", "https:"].includes(endpoint.protocol)) ||
+      endpoint.username ||
+      endpoint.password ||
+      endpoint.pathname !== "/mcp" ||
+      value.includes("?") ||
+      value.includes("#")
+    ) {
+      throw new McpBridgeConfigurationError();
+    }
+    return endpoint;
+  } catch {
+    throw new McpBridgeConfigurationError();
+  }
+}
+
+function getMcpConnectionConfig(): McpConnectionConfig {
+  const appUrl = process.env.APP_URL;
+  const websiteOrigin = parseWebsiteOrigin(appUrl);
+  const configuredEndpoint = process.env.MCP_SERVER_URL;
+  const production = process.env.NODE_ENV === "production";
+
+  if (configuredEndpoint) {
+    return {
+      endpoint: parseMcpServerUrl(configuredEndpoint, production),
+      websiteOrigin,
+    };
+  }
+
+  if (production) throw new McpBridgeConfigurationError();
+  return {
+    endpoint: new URL("/mcp", websiteOrigin),
+    websiteOrigin,
+  };
 }
 
 export function createTimedMcpFetch(
@@ -74,7 +124,7 @@ export async function createAuthenticatedMcpClient(
   database: Database,
   requestSignal?: AbortSignal,
 ): Promise<AuthenticatedMcpClient> {
-  const endpoint = getMcpEndpoint();
+  const { endpoint, websiteOrigin } = getMcpConnectionConfig();
   const token = await createShortLivedMcpToken(userId, database);
   let client: Client | undefined;
   let closePromise: Promise<void> | undefined;
@@ -105,7 +155,7 @@ export async function createAuthenticatedMcpClient(
     const transport = new StreamableHTTPClientTransport(endpoint, {
       authProvider: { token: async () => token },
       requestInit: {
-        headers: { Origin: endpoint.origin },
+        headers: { Origin: websiteOrigin },
         redirect: "error",
         ...(requestSignal ? { signal: requestSignal } : {}),
       },
