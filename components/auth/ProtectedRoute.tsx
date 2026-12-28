@@ -17,7 +17,7 @@ export function ProtectedRoute({ children }: { children: ReactNode }) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div
-          className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-700"
+          className="h-8 w-8 animate-spin rounded-full border-2 border-[#ffd9b0] border-t-[#ea580c]"
           aria-label="Loading session"
           role="status"
         />

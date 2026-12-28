@@ -340,9 +340,9 @@ describe("menu and cart UI mapping", () => {
   });
 
   it.each([
-    { openNow: true, label: "Open", colorClass: "bg-emerald-100 text-emerald-800" },
-    { openNow: false, label: "Closed", colorClass: "bg-rose-100 text-rose-800" },
-    { openNow: null, label: "Status unavailable", colorClass: "bg-stone-100 text-stone-600" },
+    { openNow: true, label: "Open", colorClass: "bg-[#dcefc0] text-[#2f7d4a]" },
+    { openNow: false, label: "Closed", colorClass: "bg-[#fbc4da] text-[#1f1f1f]" },
+    { openNow: null, label: "Status unavailable", colorClass: "bg-[#f5f2ec] text-[#6b6b6b]" },
   ])(
     "shows $label consistently on main and chat restaurant cards",
     ({ openNow, label, colorClass }) => {

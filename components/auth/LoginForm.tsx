@@ -49,12 +49,15 @@ export function LoginForm() {
   return (
     <form onSubmit={submit} noValidate className="space-y-5">
       {apiError && (
-        <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div
+          role="alert"
+          className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+        >
           {apiError}
         </div>
       )}
       <div>
-        <label htmlFor="login-email" className="text-sm font-bold text-stone-800">
+        <label htmlFor="login-email" className="text-sm font-bold text-[#1f1f1f]">
           Email
         </label>
         <input
@@ -63,7 +66,8 @@ export function LoginForm() {
           autoComplete="email"
           value={fields.email}
           onChange={(event) => setFields((value) => ({ ...value, email: event.target.value }))}
-          className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+          placeholder="you@example.com"
+          className="tg-input mt-2 w-full px-4 text-sm"
           aria-invalid={Boolean(errors.email)}
           aria-describedby={errors.email ? "login-email-error" : undefined}
         />
@@ -74,7 +78,7 @@ export function LoginForm() {
         )}
       </div>
       <div>
-        <label htmlFor="login-password" className="text-sm font-bold text-stone-800">
+        <label htmlFor="login-password" className="text-sm font-bold text-[#1f1f1f]">
           Password
         </label>
         <input
@@ -83,7 +87,8 @@ export function LoginForm() {
           autoComplete="current-password"
           value={fields.password}
           onChange={(event) => setFields((value) => ({ ...value, password: event.target.value }))}
-          className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+          placeholder="Enter your password"
+          className="tg-input mt-2 w-full px-4 text-sm"
           aria-invalid={Boolean(errors.password)}
           aria-describedby={errors.password ? "login-password-error" : undefined}
         />
@@ -96,13 +101,16 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="min-h-12 w-full rounded-2xl bg-emerald-700 px-5 text-sm font-bold text-white shadow-[0_12px_30px_rgba(5,150,105,.18)] transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="tg-button-primary w-full px-5 text-sm"
       >
         {submitting ? "Signing in..." : "Sign in"}
       </button>
-      <p className="text-center text-sm text-stone-600">
+      <p className="text-center text-sm text-[#6b6b6b]">
         New to Twiggy?{" "}
-        <Link href="/register" className="font-bold text-emerald-700 hover:text-emerald-800">
+        <Link
+          href="/register"
+          className="font-bold text-[#c2410c] hover:text-[#ea580c]"
+        >
           Create an account
         </Link>
       </p>

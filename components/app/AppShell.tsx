@@ -11,12 +11,15 @@ export function AppShell({
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-[#f7f8f5]">
+    <div className="min-h-screen bg-[#fff7ed] text-[#1f1f1f]">
       <div className="flex min-h-screen">
         <DesktopSidebar />
         <div className="min-w-0 flex-1">
           <AppHeader title={title} />
-          <main id="main-content" className="pb-[calc(68px+env(safe-area-inset-bottom)+1rem)] lg:pb-8">
+          <main
+            id="main-content"
+            className="pb-[calc(96px+env(safe-area-inset-bottom))] md:pb-8"
+          >
             {children}
           </main>
         </div>

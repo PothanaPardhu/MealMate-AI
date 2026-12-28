@@ -18,25 +18,25 @@ export function ToolExecutionTimeline({
       {executions.map((execution) => (
         <div
           key={execution.key}
-          className="rounded-2xl border border-stone-200 bg-stone-50 px-3 py-3"
+          className="rounded-[20px] border border-[#e7d8c9] bg-[#f5f2ec] px-3 py-3"
         >
           <div className="flex items-center justify-between gap-3">
-            <p className="text-xs font-black text-stone-700">
+            <p className="text-xs font-black text-[#1f1f1f]">
               {execution.name.replaceAll("_", " ")}
             </p>
             <span
               className={`rounded-full px-2 py-1 text-[10px] font-black uppercase tracking-wide ${
                 execution.status === "completed"
-                  ? "bg-emerald-100 text-emerald-800"
+                  ? "bg-[#dcefc0] text-[#2f7d4a]"
                   : execution.status === "failed"
-                    ? "bg-red-100 text-red-800"
-                    : "bg-amber-100 text-amber-800"
+                    ? "bg-[#fbc4da] text-[#1f1f1f]"
+                    : "bg-[#fcefa1] text-[#1f1f1f]"
               }`}
             >
               {execution.status}
             </span>
           </div>
-          <p className="mt-2 text-xs leading-5 text-stone-500">
+          <p className="mt-2 text-xs leading-5 text-[#6b6b6b]">
             {execution.summary}
           </p>
         </div>

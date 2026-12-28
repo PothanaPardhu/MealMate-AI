@@ -5,7 +5,7 @@ export default function RegisterPage() {
   return (
     <AuthCard
       eyebrow="Create your account"
-      title="Meet your food guide."
+      title="Meet your food guide"
       description="Set the basics now. You can refine your delivery and food preferences later."
     >
       <RegisterForm />

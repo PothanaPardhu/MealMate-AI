@@ -35,23 +35,23 @@ export default function OnboardingPage() {
 
   return (
     <AppShell title="Set up your profile">
-      <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-8">
+      <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <section className="tg-card p-5 sm:p-8">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+              <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#c2410c]">
                 Quick setup
               </p>
-              <h2 className="mt-3 text-2xl font-black tracking-tight text-[#17211b] sm:text-3xl">
+              <h2 className="mt-3 text-2xl font-extrabold tracking-tight text-[#1f1f1f] sm:text-3xl">
                 Personalize Twiggy
               </h2>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-stone-600">
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-[#6b6b6b]">
                 Add your basics, preferences and optional delivery details.
               </p>
             </div>
             <Link
               href="/profile"
-              className="hidden min-h-11 items-center rounded-full border border-stone-300 px-4 text-sm font-bold text-stone-700 sm:inline-flex"
+              className="tg-button-secondary hidden items-center px-4 text-sm sm:inline-flex"
             >
               Edit profile
             </Link>
@@ -59,7 +59,7 @@ export default function OnboardingPage() {
           {loading ? (
             <div className="mt-8 flex min-h-40 items-center justify-center">
               <div
-                className="h-8 w-8 animate-spin rounded-full border-2 border-emerald-200 border-t-emerald-700"
+                className="h-8 w-8 animate-spin rounded-full border-2 border-[#ffd9b0] border-t-[#ea580c]"
                 role="status"
                 aria-label="Loading profile"
               />

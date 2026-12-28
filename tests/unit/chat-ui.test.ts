@@ -16,6 +16,10 @@ import {
   type ChatMessage,
 } from "../../lib/client/chat";
 import { RestaurantResultCard } from "../../components/chat/RestaurantResultCard";
+import { ChatRestaurantGrid } from "../../components/chat/ChatRestaurantGrid";
+import { MenuResultList } from "../../components/chat/MenuResultList";
+import { ChatOrderStatus } from "../../components/chat/ChatOrderStatus";
+import { ChatResponseRenderer } from "../../components/chat/ChatResponseRenderer";
 
 describe("chat UI state and validation", () => {
   afterEach(() => {
@@ -499,7 +503,7 @@ describe("chat UI state and validation", () => {
     expect(markup).toContain("Biryani Hub 70");
     expect(markup).toContain("★ 4.7");
     expect(markup).toContain("Closed");
-    expect(markup).toContain("bg-rose-100 text-rose-800");
+    expect(markup).toContain("bg-[#fbc4da] text-[#1f1f1f]");
     expect(markup).toContain("focus-visible:outline");
     expect(markup.match(/<a\b/g)).toHaveLength(1);
     expect(markup).not.toContain("<article");
@@ -586,6 +590,161 @@ describe("chat UI state and validation", () => {
       price: 180,
       jainFriendly: true,
     });
+  });
+
+  it("maps actual MCP menu fields and restaurant IDs", () => {
+    const message = {
+      id: "assistant-menu",
+      role: "assistant",
+      parts: [
+        {
+          type: "dynamic-tool",
+          toolName: "get_menu",
+          toolCallId: "menu-fields",
+          state: "output-available",
+          input: {},
+          output: {
+            ok: true,
+            data: {
+              restaurant: {
+                restaurant_id: "R001",
+                name: "Test Restaurant",
+              },
+              dishes: [
+                {
+                  dish_id: "D001",
+                  name: "Masala Dosa",
+                  price: 180,
+                  veg_type: "veg",
+                  jain_friendly: true,
+                  spice_level: 2,
+                  prep_minutes: 15,
+                  allergens: ["dairy"],
+                  rating: 4.6,
+                },
+              ],
+            },
+          },
+        },
+      ],
+    } as unknown as ChatMessage;
+
+    expect(extractToolExecutions(message)[0].dishes[0]).toMatchObject({
+      id: "D001",
+      restaurantId: "R001",
+      name: "Masala Dosa",
+      price: 180,
+      vegType: "veg",
+      jainFriendly: true,
+      spiceLevel: 2,
+      prepMinutes: 15,
+      allergens: ["dairy"],
+      rating: 4.6,
+    });
+  });
+
+  it("renders structured restaurant cards without repeating numbered names", () => {
+    const markup = renderToStaticMarkup(
+      createElement(ChatResponseRenderer, {
+        text: "Here are matches\n1. Biryani Hub",
+        toolExecutions: [
+          {
+            key: "restaurant-1",
+            name: "search_restaurants",
+            status: "completed",
+            succeeded: true,
+            summary: "1 restaurant found.",
+            restaurants: [
+              {
+                id: "R070",
+                name: "Biryani Hub",
+                cuisine: "Healthy",
+                city: "Hyderabad",
+                rating: 4.7,
+                priceBand: 2,
+                openNow: false,
+              },
+            ],
+            dishes: [],
+          },
+        ],
+        canRetry: false,
+        showActions: false,
+        onRetry: () => {},
+        onCopy: () => {},
+      }),
+    );
+
+    expect(markup).toContain("Here are matches");
+    expect(markup).not.toContain("1. Biryani Hub");
+    expect(markup).toContain("Biryani Hub");
+    expect(markup).toContain('href="/restaurants/R070"');
+  });
+
+  it("uses single-column recommendation grids below 480px", () => {
+    const restaurantMarkup = renderToStaticMarkup(
+      createElement(ChatRestaurantGrid, {
+        restaurants: [
+          {
+            id: "R070",
+            name: "Biryani Hub",
+            cuisine: "Healthy",
+            city: "Hyderabad",
+            rating: 4.7,
+            priceBand: 2,
+            openNow: false,
+          },
+        ],
+      }),
+    );
+    const dishMarkup = renderToStaticMarkup(
+      createElement(MenuResultList, {
+        dishes: [
+          {
+            id: "D001",
+            name: "Masala Dosa",
+            price: 180,
+            vegType: "veg",
+          },
+        ],
+      }),
+    );
+
+    expect(restaurantMarkup).toContain("grid-cols-1");
+    expect(restaurantMarkup).toContain("min-[480px]:grid-cols-2");
+    expect(dishMarkup).toContain("grid-cols-1");
+    expect(dishMarkup).toContain("min-[480px]:grid-cols-2");
+  });
+
+  it("uses a vertical chat status layout below 480px", () => {
+    const markup = renderToStaticMarkup(
+      createElement(ChatOrderStatus, {
+        order: {
+          id: "00000000-0000-4000-8000-000000000001",
+          orderNumber: "TG-ACTUAL",
+          restaurantName: "Actual Restaurant",
+          status: "PREPARING",
+          subtotal: 780,
+          total: 780,
+          items: [],
+          statusHistory: [
+            {
+              fromStatus: null,
+              toStatus: "PLACED",
+              createdAt: "2026-12-27T08:00:00.000Z",
+            },
+            {
+              fromStatus: "PLACED",
+              toStatus: "ACCEPTED",
+              createdAt: "2026-12-27T08:05:00.000Z",
+            },
+          ],
+        },
+      }),
+    );
+
+    expect(markup).toContain("grid-cols-1");
+    expect(markup).toContain("min-[480px]:grid-cols-5");
   });
 
   it("handles missing tool-call IDs and aborted or incomplete streams", () => {

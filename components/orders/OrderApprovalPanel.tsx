@@ -256,25 +256,25 @@ export function OrderApprovalPanel(props: ApprovalProps) {
 
   return (
     <section
-      className="mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4"
+      className="tg-card mt-3 p-5"
       aria-label="Order approval"
     >
-      <p className="text-xs font-black uppercase tracking-[0.16em] text-emerald-700">
+      <p className="text-xs font-black uppercase tracking-[0.16em] text-[#c2410c]">
         Order preview
       </p>
-      <h3 className="mt-2 font-black text-[#17211b]">
+      <h3 className="mt-2 text-lg font-extrabold text-[#1f1f1f]">
         {props.preview.restaurant.name}
       </h3>
       <div className="mt-3 space-y-2">
         {items.map((item, index) => (
           <div
             key={`${item.name}-${index}`}
-            className="flex items-start justify-between gap-3 text-xs"
+            className="flex items-start justify-between gap-3 text-sm"
           >
-            <p className="text-stone-600">
+            <p className="text-[#6b6b6b]">
               {item.quantity} × {item.name}
             </p>
-            <p className="shrink-0 font-bold text-stone-800">
+            <p className="shrink-0 font-bold text-[#1f1f1f]">
               ₹{item.lineTotal}
             </p>
           </div>
@@ -284,7 +284,7 @@ export function OrderApprovalPanel(props: ApprovalProps) {
       {props.mode === "direct" &&
         props.deliveryAddress &&
         props.deliveryAddress.trim() && (
-          <p className="mt-3 text-xs leading-5 text-stone-600">
+          <p className="mt-3 text-xs leading-5 text-[#6b6b6b]">
             Deliver to: {props.deliveryAddress}
           </p>
         )}
@@ -292,28 +292,28 @@ export function OrderApprovalPanel(props: ApprovalProps) {
       {charges.map((charge) => (
         <div
           key={charge.label}
-          className="mt-2 flex justify-between gap-3 text-xs text-stone-600"
+          className="mt-2 flex justify-between gap-3 text-xs text-[#6b6b6b]"
         >
           <span>{charge.label}</span>
           <span className="font-bold">₹{charge.amount}</span>
         </div>
       ))}
-      <div className="mt-3 flex items-end justify-between gap-3 border-t border-emerald-200 pt-3">
-        <span className="text-sm font-bold text-stone-600">Final total</span>
-        <span className="text-xl font-black text-emerald-800">₹{total}</span>
+      <div className="mt-3 flex items-end justify-between gap-3 border-t border-[#e7d8c9] pt-3">
+        <span className="text-sm font-bold text-[#6b6b6b]">Final total</span>
+        <span className="text-xl font-extrabold text-[#c2410c]">₹{total}</span>
       </div>
 
       {props.mode === "chat" &&
         props.preview.estimated_delivery.available &&
         props.preview.estimated_delivery.minutes !== null && (
-          <p className="mt-3 text-xs font-bold text-emerald-800">
+          <p className="mt-3 text-xs font-bold text-[#2f7d4a]">
             Estimated delivery: {props.preview.estimated_delivery.minutes} min
           </p>
         )}
       {props.mode === "direct" &&
         props.preview.estimatedDelivery.available &&
         props.preview.estimatedDelivery.minutes !== null && (
-          <p className="mt-3 text-xs font-bold text-emerald-800">
+          <p className="mt-3 text-xs font-bold text-[#2f7d4a]">
             Estimated delivery: {props.preview.estimatedDelivery.minutes} min
           </p>
         )}
@@ -321,7 +321,7 @@ export function OrderApprovalPanel(props: ApprovalProps) {
       {error && (
         <p
           role="alert"
-          className="mt-3 rounded-xl border border-red-200 bg-white px-3 py-2 text-xs text-red-800"
+          className="mt-3 rounded-2xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"
         >
           {error}
         </p>
@@ -329,7 +329,7 @@ export function OrderApprovalPanel(props: ApprovalProps) {
       {placed ? (
         <div
           role="status"
-          className="mt-4 rounded-xl border border-emerald-300 bg-white px-3 py-3 text-sm font-bold text-emerald-800"
+          className="mt-4 rounded-2xl border border-[#c4ecfa] bg-[#f5f2ec] px-3 py-3 text-sm font-bold text-[#2f7d4a]"
         >
           Order placed successfully.
         </div>
@@ -346,7 +346,7 @@ export function OrderApprovalPanel(props: ApprovalProps) {
               busy !== null ||
               ordinaryApproved
             }
-            className="min-h-11 w-full rounded-2xl bg-emerald-700 px-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="tg-button-primary w-full px-4 text-sm"
           >
             {busy === "ordinary"
               ? "Approving..."
@@ -356,11 +356,11 @@ export function OrderApprovalPanel(props: ApprovalProps) {
           </button>
 
           {needsHighValue && ordinaryApproved && (
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3">
-              <p className="text-xs font-black uppercase tracking-[0.12em] text-amber-800">
+            <div className="rounded-[24px] border border-[#fcefa1] bg-[#fcefa1]/45 p-4">
+              <p className="text-xs font-black uppercase tracking-[0.12em] text-[#c2410c]">
                 Additional high-value approval
               </p>
-              <p className="mt-2 text-xs leading-5 text-amber-900">
+              <p className="mt-2 text-xs leading-5 text-[#1f1f1f]">
                 This exact server-calculated total is above ₹2,000:
                 {" "}₹{total}
               </p>
@@ -372,7 +372,7 @@ export function OrderApprovalPanel(props: ApprovalProps) {
                     : approveChatHighValue
                 }
                 disabled={busy !== null || highValueApproved}
-                className="mt-3 min-h-11 w-full rounded-2xl border border-amber-300 bg-white px-4 text-sm font-bold text-amber-900 disabled:cursor-not-allowed disabled:opacity-60"
+                className="tg-button-secondary mt-3 w-full px-4 text-sm"
               >
                 {busy === "high"
                   ? "Approving high value..."
@@ -390,7 +390,7 @@ export function OrderApprovalPanel(props: ApprovalProps) {
                 type="button"
                 onClick={placeDirectOrder}
                 disabled={busy !== null}
-                className="min-h-12 w-full rounded-2xl bg-[#173c2a] px-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
+                className="tg-button-primary w-full px-4 text-sm"
               >
                 {busy === "place" ? "Placing order..." : "Place order"}
               </button>

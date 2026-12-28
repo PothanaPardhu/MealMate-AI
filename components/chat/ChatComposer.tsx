@@ -37,9 +37,10 @@ export function ChatComposer({
   return (
     <form
       onSubmit={handleSubmit}
-      className="border-t border-stone-200 bg-white p-3 sm:p-4"
+      data-chat-composer
+      className="sticky bottom-[calc(96px+env(safe-area-inset-bottom))] z-20 mx-3 mb-3 w-[calc(100%-1.5rem)] rounded-[28px] border border-[#e7d8c9] bg-white/95 p-2 shadow-[0_10px_30px_rgba(120,60,20,.12)] backdrop-blur-xl sm:mx-5 sm:w-[calc(100%-2.5rem)] md:bottom-4 md:mx-auto md:w-full md:max-w-[1050px]"
     >
-      <div className="mx-auto flex max-w-4xl items-end gap-2">
+      <div className="mx-auto flex max-w-[1050px] items-end gap-2">
         <label htmlFor="chat-message" className="sr-only">
           Message Twiggy Genie
         </label>
@@ -51,13 +52,13 @@ export function ChatComposer({
           onKeyDown={handleKeyDown}
           maxLength={4_000}
           placeholder="Ask Twiggy what you are craving..."
-          className="max-h-32 min-h-12 flex-1 resize-none rounded-2xl border border-stone-300 bg-stone-50 px-4 py-3 text-sm leading-6 outline-none transition focus:border-emerald-600 focus:bg-white focus:ring-4 focus:ring-emerald-100"
+          className="tg-input max-h-32 min-h-12 flex-1 resize-none border-0 bg-[#f5f2ec] px-4 py-3 text-sm leading-6"
         />
         {streaming ? (
           <button
             type="button"
             onClick={onStop}
-            className="min-h-12 shrink-0 rounded-2xl border border-red-200 px-3 text-sm font-bold text-red-700 hover:bg-red-50 sm:px-4"
+            className="tg-button-secondary min-h-12 shrink-0 px-4 text-sm text-red-700"
           >
             Stop
           </button>
@@ -65,7 +66,7 @@ export function ChatComposer({
           <button
             type="submit"
             disabled={disabled || !text.trim()}
-            className="min-h-12 shrink-0 rounded-2xl bg-emerald-700 px-4 text-sm font-bold text-white shadow-[0_10px_24px_rgba(5,150,105,.16)] disabled:cursor-not-allowed disabled:opacity-50 sm:px-5"
+            className="tg-button-primary min-h-12 shrink-0 px-5 text-sm"
           >
             Send
           </button>

@@ -62,31 +62,31 @@ export default function OrdersPage() {
       key: "active",
       title: "Active orders",
       description: "Orders that are being processed or delivered.",
-      className: "border-emerald-200 bg-emerald-50/40",
+      className: "border-[#e7d8c9] bg-[#fff7ed]",
     },
     {
       key: "completed",
       title: "Completed orders",
       description: "Orders that have been delivered.",
-      className: "border-sky-200 bg-sky-50/40",
+      className: "border-[#c4ecfa] bg-[#f5f2ec]",
     },
     {
       key: "cancelled",
       title: "Cancelled orders",
       description: "Orders that were cancelled.",
-      className: "border-rose-200 bg-rose-50/40",
+      className: "border-[#e7d8c9] bg-[#f5f2ec]",
     },
   ];
 
   return (
     <AppShell title="Orders">
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#c2410c]">
               Order history
             </p>
-            <h1 className="mt-2 text-3xl font-black tracking-tight text-[#17211b]">
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#1f1f1f]">
               Your orders
             </h1>
           </div>
@@ -94,7 +94,7 @@ export default function OrdersPage() {
             type="button"
             onClick={() => void loadOrders(page)}
             disabled={loading}
-            className="min-h-11 rounded-2xl border border-stone-300 bg-white px-4 text-sm font-bold text-stone-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="tg-button-secondary px-4 text-sm disabled:cursor-not-allowed"
           >
             Refresh
           </button>
@@ -114,16 +114,16 @@ export default function OrdersPage() {
             {Array.from({ length: 4 }).map((_, index) => (
               <div
                 key={index}
-                className="h-52 animate-pulse rounded-[1.5rem] bg-stone-200"
+                className="tg-skeleton h-52 rounded-[24px]"
               />
             ))}
           </div>
         ) : data && data.orders.length === 0 ? (
-          <div className="mt-6 rounded-[2rem] border border-dashed border-stone-300 bg-white px-6 py-16 text-center">
-            <p className="text-xl font-black text-[#17211b]">
+          <div className="tg-card mt-6 border-dashed px-6 py-16 text-center">
+            <p className="text-xl font-extrabold text-[#1f1f1f]">
               No orders yet
             </p>
-            <p className="mt-2 text-sm text-stone-500">
+            <p className="mt-2 text-sm text-[#6b6b6b]">
               Browse restaurants and place your first order.
             </p>
           </div>
@@ -138,19 +138,19 @@ export default function OrdersPage() {
                   <section
                     key={section.key}
                     aria-labelledby={`orders-${section.key}-heading`}
-                    className={`rounded-[1.75rem] border p-4 sm:p-5 ${section.className}`}
+                    className={`rounded-[24px] border p-4 sm:p-5 ${section.className}`}
                   >
                     <div className="mb-4">
                       <h2
                         id={`orders-${section.key}-heading`}
-                        className="text-lg font-black text-[#17211b]"
+                        className="text-lg font-extrabold text-[#1f1f1f]"
                       >
                         {section.title}
-                        <span className="ml-2 text-sm font-bold text-stone-500">
+                        <span className="ml-2 text-sm font-bold text-[#6b6b6b]">
                           ({orders.length})
                         </span>
                       </h2>
-                      <p className="mt-1 text-sm text-stone-600">
+                      <p className="mt-1 text-sm text-[#6b6b6b]">
                         {section.description}
                       </p>
                     </div>
@@ -173,18 +173,18 @@ export default function OrdersPage() {
                   type="button"
                   onClick={() => void loadOrders(page - 1)}
                   disabled={page <= 1}
-                  className="min-h-11 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-700 disabled:opacity-40"
+                  className="tg-button-secondary px-4 text-sm"
                 >
                   Previous
                 </button>
-                <span className="text-sm font-bold text-stone-500">
+                <span className="text-sm font-bold text-[#6b6b6b]">
                   Page {page} of {totalPages}
                 </span>
                 <button
                   type="button"
                   onClick={() => void loadOrders(page + 1)}
                   disabled={page >= totalPages}
-                  className="min-h-11 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-700 disabled:opacity-40"
+                  className="tg-button-secondary px-4 text-sm"
                 >
                   Next
                 </button>

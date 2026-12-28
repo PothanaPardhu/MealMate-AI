@@ -22,7 +22,7 @@ export function DietAllergenFields({
       <div>
         <label
           htmlFor="profile-diet"
-          className="text-sm font-bold text-stone-800"
+          className="text-sm font-bold text-[#1f1f1f]"
         >
           Dietary preference
         </label>
@@ -30,7 +30,7 @@ export function DietAllergenFields({
           id="profile-diet"
           value={diet}
           onChange={(event) => onDietChange(event.target.value as Diet)}
-          className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+          className="tg-input mt-2 w-full px-4 text-sm"
         >
           <option value="veg">Vegetarian</option>
           <option value="jain">Jain</option>
@@ -41,16 +41,16 @@ export function DietAllergenFields({
       <div>
         <label
           htmlFor="profile-allergens"
-          className="text-sm font-bold text-stone-800"
+          className="text-sm font-bold text-[#1f1f1f]"
         >
-          Allergens <span className="font-normal text-stone-400">(optional)</span>
+          Allergens <span className="font-normal text-[#6b6b6b]">(optional)</span>
         </label>
         <input
           id="profile-allergens"
           value={allergenText}
           onChange={(event) => onAllergenTextChange(event.target.value)}
           placeholder="peanut, dairy"
-          className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+          className="tg-input mt-2 w-full px-4 text-sm"
           aria-invalid={Boolean(allergenError)}
           aria-describedby={allergenError ? "profile-allergens-error" : undefined}
         />
@@ -63,7 +63,7 @@ export function DietAllergenFields({
           </p>
         )}
         {allergens.length > 0 && (
-          <p className="mt-2 text-xs text-stone-500">
+          <p className="mt-2 text-xs text-[#6b6b6b]">
             Saved: {allergens.join(", ")}
           </p>
         )}

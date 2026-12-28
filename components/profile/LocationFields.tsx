@@ -25,15 +25,15 @@ export function LocationFields({
     <div className="space-y-5">
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label htmlFor="profile-city" className="text-sm font-bold text-stone-800">
-            City <span className="font-normal text-stone-400">(optional)</span>
+          <label htmlFor="profile-city" className="text-sm font-bold text-[#1f1f1f]">
+            City <span className="font-normal text-[#6b6b6b]">(optional)</span>
           </label>
           <input
             id="profile-city"
             autoComplete="address-level2"
             value={city}
             onChange={(event) => onCityChange(event.target.value)}
-            className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+            className="tg-input mt-2 w-full px-4 text-sm"
           />
           {errors.city && (
             <p className="mt-2 text-xs font-semibold text-red-700">
@@ -44,16 +44,16 @@ export function LocationFields({
         <div>
           <label
             htmlFor="profile-address"
-            className="text-sm font-bold text-stone-800"
+            className="text-sm font-bold text-[#1f1f1f]"
           >
-            Delivery address <span className="font-normal text-stone-400">(optional)</span>
+            Delivery address <span className="font-normal text-[#6b6b6b]">(optional)</span>
           </label>
           <input
             id="profile-address"
             autoComplete="street-address"
             value={address}
             onChange={(event) => onAddressChange(event.target.value)}
-            className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+            className="tg-input mt-2 w-full px-4 text-sm"
           />
           {errors.address && (
             <p className="mt-2 text-xs font-semibold text-red-700">
@@ -63,17 +63,17 @@ export function LocationFields({
         </div>
       </div>
       <div>
-        <p className="text-sm font-bold text-stone-800">
-          Delivery coordinates <span className="font-normal text-stone-400">(optional)</span>
+        <p className="text-sm font-bold text-[#1f1f1f]">
+          Delivery coordinates <span className="font-normal text-[#6b6b6b]">(optional)</span>
         </p>
-        <p className="mt-1 text-xs leading-5 text-stone-500">
+        <p className="mt-1 text-xs leading-5 text-[#6b6b6b]">
           Enter both values together. Leave both blank to remove saved coordinates.
         </p>
         <div className="mt-3 grid gap-5 sm:grid-cols-2">
           <div>
             <label
               htmlFor="profile-latitude"
-              className="text-xs font-bold text-stone-600"
+              className="text-xs font-bold text-[#6b6b6b]"
             >
               Latitude
             </label>
@@ -83,7 +83,7 @@ export function LocationFields({
               value={latitude}
               onChange={(event) => onLatitudeChange(event.target.value)}
               placeholder="-90 to 90"
-              className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+              className="tg-input mt-2 w-full px-4 text-sm"
               aria-invalid={Boolean(errors.latitude)}
             />
             {errors.latitude && (
@@ -95,7 +95,7 @@ export function LocationFields({
           <div>
             <label
               htmlFor="profile-longitude"
-              className="text-xs font-bold text-stone-600"
+              className="text-xs font-bold text-[#6b6b6b]"
             >
               Longitude
             </label>
@@ -105,7 +105,7 @@ export function LocationFields({
               value={longitude}
               onChange={(event) => onLongitudeChange(event.target.value)}
               placeholder="-180 to 180"
-              className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+              className="tg-input mt-2 w-full px-4 text-sm"
               aria-invalid={Boolean(errors.longitude)}
             />
             {errors.longitude && (

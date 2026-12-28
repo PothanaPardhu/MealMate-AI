@@ -17,6 +17,7 @@ import {
   type RestaurantDetails,
 } from "../../../../lib/client/commerce";
 import { useSession } from "../../../../components/auth/SessionProvider";
+import type { CartSuccessOrigin } from "../../../../components/success/CartSuccessNotification";
 
 export default function RestaurantMenuPage() {
   const params = useParams<{ restaurantId: string }>();
@@ -31,6 +32,7 @@ export default function RestaurantMenuPage() {
   const [cartSuccess, setCartSuccess] = useState<{
     dishName: string;
     itemCount: number;
+    originRect?: CartSuccessOrigin;
   } | null>(null);
   const [jainFriendly, setJainFriendly] = useState("");
   const [minPrice, setMinPrice] = useState("");
@@ -39,6 +41,7 @@ export default function RestaurantMenuPage() {
   const [diet, setDiet] = useState<"" | "veg" | "jain" | "eggetarian" | "nonveg">("");
   const [allergenText, setAllergenText] = useState("");
   const [page, setPage] = useState(1);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const menuFilters = useMemo(
     () => ({
@@ -92,7 +95,10 @@ export default function RestaurantMenuPage() {
     };
   }, [menuFilters, profile, restaurantId]);
 
-  async function handleAdd(dish: MenuDish) {
+  async function handleAdd(
+    dish: MenuDish,
+    originRect?: CartSuccessOrigin,
+  ) {
     setCartSuccess(null);
     setError("");
     const result = await addToCart(restaurantId, dish.id, 1);
@@ -108,6 +114,7 @@ export default function RestaurantMenuPage() {
         (total, item) => total + item.quantity,
         0,
       ),
+      originRect,
     });
   }
 
@@ -130,29 +137,32 @@ export default function RestaurantMenuPage() {
 
   return (
     <AppShell title="Restaurant menu">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <Link
           href="/restaurants"
-          className="inline-flex min-h-11 items-center rounded-full border border-stone-300 bg-white px-4 text-sm font-bold text-stone-700"
+          className="tg-button-secondary inline-flex items-center px-4 text-sm"
         >
           Back to restaurants
         </Link>
 
-        <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mt-5 flex flex-col gap-4 rounded-[28px] bg-[linear-gradient(145deg,#dcefc0,#fff1df,#ffe3d6)] p-5 sm:flex-row sm:items-end sm:justify-between sm:p-7">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#c2410c]">
               Menu
             </p>
-            <h1 className="mt-2 text-3xl font-black tracking-tight text-[#17211b]">
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#1f1f1f]">
               {menu?.restaurant.name ?? "Restaurant"}
             </h1>
             {menu && (
-              <p className="mt-2 text-sm text-stone-500">
+              <p className="mt-2 text-sm text-[#6b6b6b]">
                 {menu.restaurant.cuisine} · {menu.restaurant.city}
               </p>
             )}
           </div>
-          <div className="inline-flex min-h-11 items-center rounded-2xl border border-emerald-200 bg-emerald-50 px-4 text-sm font-bold text-emerald-800">
+          <div
+            data-cart-target
+            className="inline-flex min-h-11 items-center rounded-full border border-white/70 bg-white/80 px-4 text-sm font-bold text-[#c2410c] shadow-[0_8px_20px_rgba(120,60,20,.08)]"
+          >
             <span
               key={cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0}
               className="inline-block cart-count-pulse"
@@ -168,15 +178,73 @@ export default function RestaurantMenuPage() {
             <CartSuccessNotification
               dishName={cartSuccess.dishName}
               itemCount={cartSuccess.itemCount}
+              originRect={cartSuccess.originRect}
               onDismiss={() => setCartSuccess(null)}
             />
           </div>
         )}
 
-        <section className="mt-6 rounded-[1.75rem] border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="mt-6 flex justify-end md:hidden">
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(true)}
+            className="tg-button-secondary inline-flex items-center gap-2 px-5 text-sm"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              className="h-5 w-5"
+            >
+              <path d="M4 6h16M7 12h10M10 18h4" />
+            </svg>
+            Filters
+          </button>
+        </div>
+
+        {filtersOpen && (
+          <button
+            type="button"
+            aria-label="Close filters"
+            onClick={() => setFiltersOpen(false)}
+            className="fixed inset-0 z-40 bg-[#262626]/45 md:hidden"
+          />
+        )}
+
+        <section
+          className={`${
+            filtersOpen
+              ? "fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto rounded-t-[32px]"
+              : "hidden"
+          } mt-6 border border-[#e7d8c9] bg-white p-5 shadow-[0_10px_30px_rgba(120,60,20,.08)] md:block md:rounded-[24px] md:p-5`}
+        >
+          <div className="mb-5 flex items-center justify-between md:hidden">
+            <h2 className="text-lg font-extrabold text-[#1f1f1f]">Filters</h2>
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(false)}
+              className="tg-icon-button"
+              aria-label="Close filters"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                className="h-5 w-5"
+              >
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-6">
             <div>
-              <label htmlFor="menu-diet" className="text-xs font-bold text-stone-600">
+              <label htmlFor="menu-diet" className="text-xs font-bold text-[#6b6b6b]">
                 Diet
               </label>
               <select
@@ -186,7 +254,7 @@ export default function RestaurantMenuPage() {
                   setDiet(event.target.value as typeof diet);
                   setPage(1);
                 }}
-                className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm"
+                className="tg-input mt-2 w-full px-3 text-sm"
               >
                 <option value="">Saved preference</option>
                 <option value="veg">Vegetarian</option>
@@ -196,7 +264,7 @@ export default function RestaurantMenuPage() {
               </select>
             </div>
             <div>
-              <label htmlFor="menu-allergens" className="text-xs font-bold text-stone-600">
+              <label htmlFor="menu-allergens" className="text-xs font-bold text-[#6b6b6b]">
                 Exclude allergens
               </label>
               <input
@@ -207,11 +275,11 @@ export default function RestaurantMenuPage() {
                   setPage(1);
                 }}
                 placeholder="peanut, dairy"
-                className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 px-3 text-sm"
+                className="tg-input mt-2 w-full px-3 text-sm"
               />
             </div>
             <div>
-              <label htmlFor="menu-min-price" className="text-xs font-bold text-stone-600">
+              <label htmlFor="menu-min-price" className="text-xs font-bold text-[#6b6b6b]">
                 Minimum price
               </label>
               <input
@@ -222,11 +290,11 @@ export default function RestaurantMenuPage() {
                   setMinPrice(event.target.value);
                   setPage(1);
                 }}
-                className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 px-3 text-sm"
+                className="tg-input mt-2 w-full px-3 text-sm"
               />
             </div>
             <div>
-              <label htmlFor="menu-max-price" className="text-xs font-bold text-stone-600">
+              <label htmlFor="menu-max-price" className="text-xs font-bold text-[#6b6b6b]">
                 Maximum price
               </label>
               <input
@@ -237,11 +305,11 @@ export default function RestaurantMenuPage() {
                   setMaxPrice(event.target.value);
                   setPage(1);
                 }}
-                className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 px-3 text-sm"
+                className="tg-input mt-2 w-full px-3 text-sm"
               />
             </div>
             <div>
-              <label htmlFor="menu-spice" className="text-xs font-bold text-stone-600">
+              <label htmlFor="menu-spice" className="text-xs font-bold text-[#6b6b6b]">
                 Maximum spice
               </label>
               <input
@@ -252,11 +320,11 @@ export default function RestaurantMenuPage() {
                   setMaxSpiceLevel(event.target.value);
                   setPage(1);
                 }}
-                className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 px-3 text-sm"
+                className="tg-input mt-2 w-full px-3 text-sm"
               />
             </div>
             <div>
-              <label htmlFor="menu-jain" className="text-xs font-bold text-stone-600">
+              <label htmlFor="menu-jain" className="text-xs font-bold text-[#6b6b6b]">
                 Jain friendly
               </label>
               <select
@@ -266,7 +334,7 @@ export default function RestaurantMenuPage() {
                   setJainFriendly(event.target.value);
                   setPage(1);
                 }}
-                className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm"
+                className="tg-input mt-2 w-full px-3 text-sm"
               >
                 <option value="">Any</option>
                 <option value="true">Yes</option>
@@ -278,7 +346,7 @@ export default function RestaurantMenuPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="min-h-11 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-700"
+              className="tg-button-secondary px-5 text-sm"
             >
               Reset filters
             </button>
@@ -286,32 +354,35 @@ export default function RestaurantMenuPage() {
         </section>
 
         {loading ? (
-          <div className="mt-6 grid gap-4 md:grid-cols-2" aria-label="Loading menu">
+          <div
+            className="mt-6 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4"
+            aria-label="Loading menu"
+          >
             {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="h-52 animate-pulse rounded-[1.5rem] bg-stone-200" />
+              <div key={index} className="tg-skeleton h-96 rounded-[24px]" />
             ))}
           </div>
         ) : error ? (
-          <div role="alert" className="mt-6 rounded-3xl border border-red-200 bg-red-50 p-6 text-sm text-red-800">
+          <div role="alert" className="mt-6 rounded-[24px] border border-red-200 bg-red-50 p-6 text-sm text-red-800">
             {error}
           </div>
         ) : menu && menu.dishes.length === 0 ? (
-          <div className="mt-6 rounded-[2rem] border border-dashed border-stone-300 bg-white px-6 py-16 text-center">
-            <p className="font-black text-[#17211b]">No dishes match these filters.</p>
-            <p className="mt-2 text-sm text-stone-500">
+          <div className="mt-6 rounded-[24px] border border-dashed border-[#e7d8c9] bg-white px-6 py-16 text-center">
+            <p className="font-extrabold text-[#1f1f1f]">No dishes match these filters.</p>
+            <p className="mt-2 text-sm text-[#6b6b6b]">
               Try widening the dietary or price filters.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-5 min-h-11 rounded-2xl bg-emerald-700 px-5 text-sm font-bold text-white"
+              className="tg-button-primary mt-5 px-5 text-sm"
             >
               Reset filters
             </button>
           </div>
         ) : (
           <>
-            <div className="mt-6 grid gap-4 md:grid-cols-2">
+            <div className="mt-6 grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4">
               {menu?.dishes.map((dish) => (
                 <DishCard
                   key={dish.id}
@@ -327,18 +398,18 @@ export default function RestaurantMenuPage() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((value) => value - 1)}
-                  className="min-h-11 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-700 disabled:opacity-40"
+                  className="tg-button-secondary px-4 text-sm"
                 >
                   Previous
                 </button>
-                <span className="text-sm font-bold text-stone-500">
+                <span className="text-sm font-bold text-[#6b6b6b]">
                   Page {page} of {totalPages}
                 </span>
                 <button
                   type="button"
                   disabled={page >= totalPages}
                   onClick={() => setPage((value) => value + 1)}
-                  className="min-h-11 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-700 disabled:opacity-40"
+                  className="tg-button-secondary px-4 text-sm"
                 >
                   Next
                 </button>

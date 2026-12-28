@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useSession } from "../auth/SessionProvider";
@@ -34,20 +35,27 @@ export function UserMenu() {
     <div className="flex items-center gap-3">
       {error && <span className="hidden text-xs text-red-700 lg:block">{error}</span>}
       <div className="hidden text-right sm:block">
-        <p className="max-w-36 truncate text-sm font-bold text-stone-800">
+        <p className="max-w-36 truncate text-sm font-bold text-[#1f1f1f]">
           {profile?.fullName || "Twiggy User"}
         </p>
-        <p className="max-w-36 truncate text-xs text-stone-500">{user?.email}</p>
+        <p className="max-w-36 truncate text-xs text-[#6b6b6b]">{user?.email}</p>
       </div>
+      <Link
+        href="/profile"
+        className="grid h-11 w-11 place-items-center rounded-full bg-[#ffd9b0] text-xs font-black text-[#c2410c] shadow-[0_8px_20px_rgba(120,60,20,.12)] transition hover:-translate-y-0.5"
+        title="Open profile"
+        aria-label="Open profile"
+      >
+        {initials}
+      </Link>
       <button
         type="button"
         onClick={handleLogout}
         disabled={loggingOut}
-        className="grid h-10 w-10 place-items-center rounded-full bg-emerald-100 text-xs font-black text-emerald-800 outline-none transition hover:bg-emerald-200 focus-visible:ring-4 focus-visible:ring-emerald-100 disabled:cursor-not-allowed disabled:opacity-60"
-        title={loggingOut ? "Logging out" : "Log out"}
+        className="hidden min-h-11 rounded-full border border-[#e7d8c9] bg-white px-4 text-sm font-bold text-[#6b6b6b] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 sm:inline-flex sm:items-center"
         aria-label={loggingOut ? "Logging out" : "Log out"}
       >
-        {loggingOut ? "..." : initials}
+        {loggingOut ? "Logging out..." : "Log out"}
       </button>
     </div>
   );

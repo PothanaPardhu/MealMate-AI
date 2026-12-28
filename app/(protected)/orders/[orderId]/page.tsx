@@ -127,10 +127,10 @@ export default function OrderDetailPage() {
 
   return (
     <AppShell title="Order details">
-      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <Link
           href="/orders"
-          className="inline-flex min-h-11 items-center rounded-full border border-stone-300 bg-white px-4 text-sm font-bold text-stone-700"
+          className="tg-button-secondary inline-flex items-center px-4 text-sm"
         >
           Back to orders
         </Link>
@@ -151,35 +151,35 @@ export default function OrderDetailPage() {
 
         {loading ? (
           <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_340px]">
-            <div className="h-96 animate-pulse rounded-[1.75rem] bg-stone-200" />
-            <div className="h-72 animate-pulse rounded-[1.75rem] bg-stone-200" />
+            <div className="tg-skeleton h-96 rounded-[24px]" />
+            <div className="tg-skeleton h-72 rounded-[24px]" />
           </div>
         ) : !data ? (
-          <div className="mt-6 rounded-[2rem] border border-dashed border-stone-300 bg-white px-6 py-16 text-center">
-            <p className="text-xl font-black text-[#17211b]">
+          <div className="tg-card mt-6 border-dashed px-6 py-16 text-center">
+            <p className="text-xl font-extrabold text-[#1f1f1f]">
               Order unavailable
             </p>
-            <p className="mt-2 text-sm text-stone-500">
+            <p className="mt-2 text-sm text-[#6b6b6b]">
               Check the order link or return to order history.
             </p>
           </div>
         ) : (
           <>
             <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_340px]">
-              <section className="space-y-6">
-                <article className="rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+              <section className="min-w-0 space-y-6">
+                <article className="tg-card p-5 sm:p-6">
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="text-xs font-bold uppercase tracking-[0.14em] text-stone-400">
+                    <div className="min-w-0 max-w-full">
+                      <p className="overflow-wrap-anywhere text-xs font-bold uppercase tracking-[0.14em] text-[#6b6b6b]">
                         {data.order.orderNumber}
                       </p>
-                      <h1 className="mt-2 text-2xl font-black text-[#17211b]">
+                      <h1 className="mt-2 break-words text-2xl font-extrabold text-[#1f1f1f]">
                         {data.order.restaurantName}
                       </h1>
                     </div>
                     <OrderStatusBadge status={data.order.status} />
                   </div>
-                  <p className="mt-4 text-sm text-stone-500">
+                  <p className="mt-4 text-sm text-[#6b6b6b]">
                     Placed {new Date(data.order.placedAt).toLocaleString()}
                   </p>
 
@@ -187,17 +187,17 @@ export default function OrderDetailPage() {
                     {data.items.map((item) => (
                       <div
                         key={item.id}
-                        className="flex items-start justify-between gap-4 border-b border-stone-100 pb-3"
+                        className="flex items-start justify-between gap-4 border-b border-[#e7d8c9] pb-3"
                       >
                         <div>
-                          <p className="text-sm font-bold text-stone-800">
+                          <p className="text-sm font-bold text-[#1f1f1f]">
                             {item.quantity} × {item.dishName}
                           </p>
-                          <p className="mt-1 text-xs text-stone-400">
+                          <p className="mt-1 text-xs text-[#6b6b6b]">
                             ₹{item.unitPrice} each
                           </p>
                         </div>
-                        <p className="shrink-0 text-sm font-black text-emerald-800">
+                        <p className="shrink-0 text-sm font-extrabold text-[#c2410c]">
                           ₹{item.lineTotal}
                         </p>
                       </div>
@@ -206,20 +206,20 @@ export default function OrderDetailPage() {
 
                   <div className="mt-6 space-y-3 text-sm">
                     <div className="flex justify-between gap-4">
-                      <span className="text-stone-500">Subtotal</span>
+                      <span className="text-[#6b6b6b]">Subtotal</span>
                       <span className="font-bold">₹{data.order.subtotal}</span>
                     </div>
-                    <div className="flex justify-between gap-4 border-t border-stone-200 pt-3 text-base">
-                      <span className="font-black">Total</span>
-                      <span className="font-black text-emerald-800">
+                    <div className="flex justify-between gap-4 border-t border-[#e7d8c9] pt-3 text-base">
+                      <span className="font-extrabold">Total</span>
+                      <span className="font-extrabold text-[#c2410c]">
                         ₹{data.order.total}
                       </span>
                     </div>
                   </div>
                 </article>
 
-                <article className="rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
-                  <h2 className="font-black text-[#17211b]">Status timeline</h2>
+                <article className="tg-card p-5 sm:p-6">
+                  <h2 className="font-extrabold text-[#1f1f1f]">Status timeline</h2>
                   <div className="mt-5">
                     <OrderStatusTimeline
                       status={data.order.status}
@@ -229,20 +229,20 @@ export default function OrderDetailPage() {
                 </article>
               </section>
 
-              <aside className="h-fit space-y-4 lg:sticky lg:top-24">
-                <article className="rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-sm">
-                  <h2 className="font-black text-[#17211b]">Delivery</h2>
-                  <p className="mt-3 text-sm font-bold text-stone-700">
+              <aside className="min-w-0 h-fit space-y-4 lg:sticky lg:top-24">
+                <article className="tg-card p-5">
+                  <h2 className="font-extrabold text-[#1f1f1f]">Delivery</h2>
+                  <p className="mt-3 text-sm font-bold text-[#1f1f1f]">
                     {data.order.deliveryContactName}
                   </p>
-                  <p className="mt-1 text-sm leading-6 text-stone-500">
+                  <p className="mt-1 text-sm leading-6 text-[#6b6b6b]">
                     {data.order.deliveryAddress}
                     {data.order.deliveryCity
                       ? `, ${data.order.deliveryCity}`
                       : ""}
                   </p>
                   {data.estimatedDeliveryAt && (
-                    <p className="mt-4 text-xs font-bold text-emerald-800">
+                    <p className="mt-4 text-xs font-bold text-[#2f7d4a]">
                       Estimated by{" "}
                       {new Date(data.estimatedDeliveryAt).toLocaleString()}
                     </p>
@@ -254,7 +254,7 @@ export default function OrderDetailPage() {
                     type="button"
                     onClick={() => setCancelOpen(true)}
                     disabled={cancelling}
-                    className="min-h-12 w-full rounded-2xl border border-red-200 bg-white px-4 text-sm font-bold text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-12 w-full rounded-full border border-red-200 bg-white px-4 text-sm font-bold text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     Cancel order
                   </button>

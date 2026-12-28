@@ -159,7 +159,7 @@ export function ProfileForm({
       {success && (
         <div
           role="status"
-          className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+          className="rounded-2xl border border-[#c4ecfa] bg-[#f5f2ec] px-4 py-3 text-sm text-[#2f7d4a]"
         >
           {success}
         </div>
@@ -167,83 +167,19 @@ export function ProfileForm({
 
       {mode === "profile" && (
         <>
-          <div className="grid gap-5 sm:grid-cols-2">
-            <div>
-              <label htmlFor="profile-full-name" className="text-sm font-bold text-stone-800">
-                Full name
-              </label>
-              <input
-                id="profile-full-name"
-                autoComplete="name"
-                value={fields.fullName}
-                onChange={(event) => setField("fullName", event.target.value)}
-                className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
-              />
-              {errors.fullName && (
-                <p className="mt-2 text-xs font-semibold text-red-700">
-                  {errors.fullName}
-                </p>
-              )}
-            </div>
-            <div>
-              <label htmlFor="profile-budget" className="text-sm font-bold text-stone-800">
-                Default food budget
-              </label>
-              <input
-                id="profile-budget"
-                inputMode="numeric"
-                value={fields.defaultBudget}
-                onChange={(event) => setField("defaultBudget", event.target.value)}
-                className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
-              />
-              {errors.defaultBudget && (
-                <p className="mt-2 text-xs font-semibold text-red-700">
-                  {errors.defaultBudget}
-                </p>
-              )}
-            </div>
-          </div>
-          <DietAllergenFields
-            diet={fields.diet}
-            allergens={normalizeAllergens(
-              allergenText
-                .split(",")
-                .map((value) => value.trim())
-                .filter(Boolean),
-            )}
-            allergenText={allergenText}
-            onDietChange={(diet) => setField("diet", diet)}
-            onAllergenTextChange={setAllergenText}
-            allergenError={errors.allergens}
-          />
-          <LocationFields
-            city={fields.city}
-            address={fields.address}
-            latitude={fields.latitude}
-            longitude={fields.longitude}
-            onCityChange={(value) => setField("city", value)}
-            onAddressChange={(value) => setField("address", value)}
-            onLatitudeChange={(value) => setField("latitude", value)}
-            onLongitudeChange={(value) => setField("longitude", value)}
-            errors={errors}
-          />
-        </>
-      )}
-
-      {mode === "onboarding" && (
-        <>
-          {step === 0 && (
-            <div className="grid gap-5 sm:grid-cols-2">
+          <section className="tg-card p-5 sm:p-6">
+            <h3 className="text-lg font-extrabold text-[#1f1f1f]">Basics</h3>
+            <div className="mt-5 grid gap-5 sm:grid-cols-2">
               <div>
-                <label htmlFor="onboarding-full-name" className="text-sm font-bold text-stone-800">
+                <label htmlFor="profile-full-name" className="text-sm font-bold text-[#1f1f1f]">
                   Full name
                 </label>
                 <input
-                  id="onboarding-full-name"
+                  id="profile-full-name"
                   autoComplete="name"
                   value={fields.fullName}
                   onChange={(event) => setField("fullName", event.target.value)}
-                  className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+                  className="tg-input mt-2 w-full px-4 text-sm"
                 />
                 {errors.fullName && (
                   <p className="mt-2 text-xs font-semibold text-red-700">
@@ -252,7 +188,84 @@ export function ProfileForm({
                 )}
               </div>
               <div>
-                <label htmlFor="onboarding-budget" className="text-sm font-bold text-stone-800">
+                <label htmlFor="profile-budget" className="text-sm font-bold text-[#1f1f1f]">
+                  Default food budget
+                </label>
+                <input
+                  id="profile-budget"
+                  inputMode="numeric"
+                  value={fields.defaultBudget}
+                  onChange={(event) => setField("defaultBudget", event.target.value)}
+                  className="tg-input mt-2 w-full px-4 text-sm"
+                />
+                {errors.defaultBudget && (
+                  <p className="mt-2 text-xs font-semibold text-red-700">
+                    {errors.defaultBudget}
+                  </p>
+                )}
+              </div>
+            </div>
+          </section>
+          <section className="tg-card p-5 sm:p-6">
+            <h3 className="text-lg font-extrabold text-[#1f1f1f]">Preferences</h3>
+            <div className="mt-5">
+              <DietAllergenFields
+                diet={fields.diet}
+                allergens={normalizeAllergens(
+                  allergenText
+                    .split(",")
+                    .map((value) => value.trim())
+                    .filter(Boolean),
+                )}
+                allergenText={allergenText}
+                onDietChange={(diet) => setField("diet", diet)}
+                onAllergenTextChange={setAllergenText}
+                allergenError={errors.allergens}
+              />
+            </div>
+          </section>
+          <section className="tg-card p-5 sm:p-6">
+            <h3 className="text-lg font-extrabold text-[#1f1f1f]">Delivery</h3>
+            <div className="mt-5">
+              <LocationFields
+                city={fields.city}
+                address={fields.address}
+                latitude={fields.latitude}
+                longitude={fields.longitude}
+                onCityChange={(value) => setField("city", value)}
+                onAddressChange={(value) => setField("address", value)}
+                onLatitudeChange={(value) => setField("latitude", value)}
+                onLongitudeChange={(value) => setField("longitude", value)}
+                errors={errors}
+              />
+            </div>
+          </section>
+        </>
+      )}
+
+      {mode === "onboarding" && (
+        <>
+          {step === 0 && (
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label htmlFor="onboarding-full-name" className="text-sm font-bold text-[#1f1f1f]">
+                  Full name
+                </label>
+                <input
+                  id="onboarding-full-name"
+                  autoComplete="name"
+                  value={fields.fullName}
+                  onChange={(event) => setField("fullName", event.target.value)}
+                  className="tg-input mt-2 w-full px-4 text-sm"
+                />
+                {errors.fullName && (
+                  <p className="mt-2 text-xs font-semibold text-red-700">
+                    {errors.fullName}
+                  </p>
+                )}
+              </div>
+              <div>
+                <label htmlFor="onboarding-budget" className="text-sm font-bold text-[#1f1f1f]">
                   Default food budget
                 </label>
                 <input
@@ -260,7 +273,7 @@ export function ProfileForm({
                   inputMode="numeric"
                   value={fields.defaultBudget}
                   onChange={(event) => setField("defaultBudget", event.target.value)}
-                  className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+                  className="tg-input mt-2 w-full px-4 text-sm"
                 />
                 {errors.defaultBudget && (
                   <p className="mt-2 text-xs font-semibold text-red-700">
@@ -306,7 +319,7 @@ export function ProfileForm({
           <button
             type="button"
             onClick={() => setStep((current) => Math.max(0, current - 1))}
-            className="min-h-12 rounded-2xl border border-stone-300 bg-white px-5 text-sm font-bold text-stone-700"
+            className="tg-button-secondary px-5 text-sm"
           >
             Back
           </button>
@@ -315,7 +328,7 @@ export function ProfileForm({
           <button
             type="button"
             onClick={continueStep}
-            className="min-h-12 rounded-2xl bg-emerald-700 px-5 text-sm font-bold text-white hover:bg-emerald-800"
+            className="tg-button-primary px-5 text-sm"
           >
             Continue
           </button>
@@ -323,7 +336,7 @@ export function ProfileForm({
           <button
             type="submit"
             disabled={submitting}
-            className="min-h-12 rounded-2xl bg-emerald-700 px-5 text-sm font-bold text-white shadow-[0_12px_30px_rgba(5,150,105,.18)] hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="tg-button-primary px-5 text-sm"
           >
             {submitting
               ? "Saving..."

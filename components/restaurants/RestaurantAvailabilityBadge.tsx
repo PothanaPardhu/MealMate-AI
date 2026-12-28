@@ -11,10 +11,10 @@ export function RestaurantAvailabilityBadge({
         : "Status unavailable";
   const colorClass =
     openNow === true
-      ? "bg-emerald-100 text-emerald-800"
+      ? "bg-[#dcefc0] text-[#2f7d4a]"
       : openNow === false
-        ? "bg-rose-100 text-rose-800"
-        : "bg-stone-100 text-stone-600";
+        ? "bg-[#fbc4da] text-[#1f1f1f]"
+        : "bg-[#f5f2ec] text-[#6b6b6b]";
 
   return (
     <span

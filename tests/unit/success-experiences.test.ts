@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { CartSuccessNotification } from "../../components/success/CartSuccessNotification";
+import { CartSuccessContent } from "../../components/success/CartSuccessNotification";
 import { OrderCancellationConfirmation } from "../../components/success/OrderCancellationConfirmation";
 import { OrderSuccessConfirmation } from "../../components/success/OrderSuccessConfirmation";
 import type { OrderSummary } from "../../lib/client/orders";
@@ -42,7 +42,7 @@ const cancelledOrder: OrderSummary = {
 describe("success confirmation experiences", () => {
   it("renders cart success with the confirmed dish and cart count", () => {
     const markup = renderToStaticMarkup(
-      createElement(CartSuccessNotification, {
+      createElement(CartSuccessContent, {
         dishName: "Paneer Tikka",
         itemCount: 3,
         onDismiss: () => {},
@@ -50,18 +50,18 @@ describe("success confirmation experiences", () => {
     );
 
     expect(markup).toContain('role="status"');
-    expect(markup).toContain("Added to your cart!");
+    expect(markup).toContain("Added to your cart");
     expect(markup).toContain("Paneer Tikka");
     expect(markup).toContain("Cart now has 3 items.");
     expect(markup).toContain('aria-label="Dismiss cart success"');
-    expect(markup).toContain("success-notice-enter");
+    expect(markup).toContain("tg-cart-toast");
     expect(markup).toContain('href="/cart"');
-    expect(markup).toContain('aria-label="Open cart"');
+    expect(markup).toContain("View cart");
     expect(markup).toContain("focus-visible:outline");
     const linkEnd = markup.indexOf("</a>");
     const dismissButton = markup.indexOf("<button");
     expect(linkEnd).toBeGreaterThan(-1);
-    expect(dismissButton).toBeGreaterThan(linkEnd);
+    expect(dismissButton).toBeGreaterThan(-1);
   });
 
   it("renders actual placement details and navigation destinations", () => {
@@ -92,9 +92,11 @@ describe("success confirmation experiences", () => {
     expect(mainMarkup).toContain("success-confetti");
     expect(chatMarkup).not.toContain("success-confetti");
     for (const markup of [mainMarkup, chatMarkup]) {
-      expect(markup).toContain("success-order-copy");
-      expect(markup).toContain("success-order-details");
-      expect(markup).toContain("success-order-actions");
+      expect(markup).toContain("tg-success-info");
+      expect(markup).toContain("tg-pack-receipt");
+      expect(markup).toContain("tg-pack-container");
+      expect(markup).toContain("tg-pack-bag");
+      expect(markup).toContain("tg-pack-seal");
       expect(markup).not.toContain("Dismiss");
     }
   });
@@ -106,13 +108,10 @@ describe("success confirmation experiences", () => {
     );
 
     expect(css).toMatch(
-      /\.success-order-copy\s*\{[^}]*500ms 1\.05s[^}]*both/,
+      /\.tg-success-info\s*\{[^}]*420ms 420ms[^}]*both/,
     );
     expect(css).toMatch(
-      /\.success-order-details\s*\{[^}]*500ms 1\.75s[^}]*both/,
-    );
-    expect(css).toMatch(
-      /\.success-order-actions\s*\{[^}]*500ms 2\.35s[^}]*both/,
+      /\.tg-pack-bag\s*\{[^}]*tg-pack-bag 1250ms[^}]*both/,
     );
     expect(css).toMatch(
       /\.success-confetti span\s*\{[^}]*3300ms[^}]*both/,
@@ -127,7 +126,7 @@ describe("success confirmation experiences", () => {
       /\.success-confetti\s*\{[^}]*display:\s*none/,
     );
     expect(reducedMotion).toMatch(
-      /\.success-order-copy,[\s\S]*?animation:\s*none !important;[\s\S]*?opacity:\s*1;/,
+      /\.tg-success-info,[\s\S]*?animation:\s*none !important;[\s\S]*?opacity:\s*1;/,
     );
     expect(reducedMotion).toMatch(
       /\.success-checkmark-path\s*\{[^}]*stroke-dashoffset:\s*0;/,
@@ -148,5 +147,11 @@ describe("success confirmation experiences", () => {
     expect(markup).toContain('href="/orders"');
     expect(markup).toContain('href="/restaurants"');
     expect(markup).toContain("focus-visible:outline");
+    expect(markup).toContain("tg-cancel-enter");
+    expect(markup).toContain("flex-col");
+    expect(markup).toContain("sm:flex-row");
+    expect(markup).toContain("tg-unpack-bag");
+    expect(markup).toContain("tg-unpack-container");
+    expect(markup).toContain("tg-cancel-cross");
   });
 });

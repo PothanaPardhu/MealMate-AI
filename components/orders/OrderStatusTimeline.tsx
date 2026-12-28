@@ -26,11 +26,11 @@ export function OrderStatusTimeline({
     return (
       <ol className="space-y-3" aria-label="Order status timeline">
         <li className="flex gap-3">
-          <span className="mt-1 h-3 w-3 shrink-0 rounded-full bg-stone-500" />
+          <span className="mt-1 h-3 w-3 shrink-0 rounded-full bg-[#6b6b6b]" />
           <div>
-            <p className="text-sm font-black text-stone-800">Cancelled</p>
+            <p className="text-sm font-black text-[#1f1f1f]">Cancelled</p>
             {latestCancel && (
-              <time className="mt-1 block break-words text-xs text-stone-500" dateTime={latestCancel.createdAt}>
+              <time className="mt-1 block break-words text-xs text-[#6b6b6b]" dateTime={latestCancel.createdAt}>
                 {new Date(latestCancel.createdAt).toLocaleString()}
               </time>
             )}
@@ -43,8 +43,27 @@ export function OrderStatusTimeline({
   const completedStatuses = new Set(
     statusHistory.map((event) => event.toStatus),
   );
+  const currentIndex = progressStatuses.indexOf(status);
+  const progress =
+    currentIndex < 0
+      ? 0
+      : (currentIndex / (progressStatuses.length - 1)) * 100;
   return (
-    <ol className="space-y-3" aria-label="Order status timeline">
+    <ol className="relative space-y-3" aria-label="Order status timeline">
+      <span
+        aria-hidden="true"
+        className="absolute bottom-4 left-[5px] top-4 w-0.5 bg-[#e7d8c9]"
+      />
+      <span
+        aria-hidden="true"
+        className="absolute left-[5px] top-4 w-0.5 bg-[#ea580c] transition-[height] duration-700"
+        style={{
+          height:
+            progress === 0
+              ? "0"
+              : `calc(${progress}% - 2rem)`,
+        }}
+      />
       {progressStatuses.map((timelineStatus) => {
         const event = statusHistory.find(
           (item) => item.toStatus === timelineStatus,
@@ -56,25 +75,25 @@ export function OrderStatusTimeline({
             <span
               className={`mt-1 h-3 w-3 shrink-0 rounded-full ${
                 completed
-                  ? "bg-emerald-600"
+                  ? "bg-[#2f7d4a]"
                   : current
-                    ? "bg-amber-500"
-                    : "border-2 border-stone-300 bg-white"
-              }`}
+                    ? "bg-[#ff9f1c]"
+                    : "border-2 border-[#e7d8c9] bg-white"
+              } ${current ? "tg-status-current" : ""}`}
             />
             <div>
               <p
                 className={`text-sm ${
                   completed || current
-                    ? "font-black text-stone-800"
-                    : "text-stone-400"
+                    ? "font-black text-[#1f1f1f]"
+                    : "text-[#6b6b6b]"
                 }`}
               >
                 {statusLabel(timelineStatus)}
               </p>
               {event && (
                 <time
-                  className="mt-1 block text-xs text-stone-500"
+                  className="mt-1 block text-xs text-[#6b6b6b]"
                   dateTime={event.createdAt}
                 >
                   {new Date(event.createdAt).toLocaleString()}

@@ -37,22 +37,22 @@ export function CancelOrderDialog({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-stone-950/35 px-4 py-6"
+      className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-[#262626]/45 px-4 py-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="cancel-order-title"
     >
-      <div className="w-full max-w-md rounded-[1.75rem] border border-stone-200 bg-white p-6 shadow-2xl">
-        <p className="text-xs font-black uppercase tracking-[0.14em] text-red-700">
+      <div className="tg-card w-full max-w-md p-6">
+        <p className="text-xs font-black uppercase tracking-[0.14em] text-[#c2410c]">
           Cancel order
         </p>
         <h2
           id="cancel-order-title"
-          className="mt-3 text-xl font-black text-[#17211b]"
+          className="mt-3 text-xl font-extrabold text-[#1f1f1f]"
         >
           Cancel {orderNumber}?
         </h2>
-        <p className="mt-3 text-sm leading-6 text-stone-600">
+        <p className="mt-3 text-sm leading-6 text-[#6b6b6b]">
           This action cannot be undone. Cancellation is available only while
           the order is placed or accepted.
         </p>
@@ -62,7 +62,7 @@ export function CancelOrderDialog({
             type="button"
             onClick={onClose}
             disabled={busy}
-            className="min-h-11 rounded-2xl border border-stone-300 px-4 text-sm font-bold text-stone-700 disabled:opacity-50"
+            className="tg-button-secondary px-4 text-sm"
           >
             Keep order
           </button>
@@ -70,7 +70,7 @@ export function CancelOrderDialog({
             type="button"
             onClick={onConfirm}
             disabled={busy}
-            className="min-h-11 rounded-2xl bg-red-700 px-4 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="tg-button-primary px-4 text-sm"
           >
             {busy ? "Cancelling..." : "Cancel order"}
           </button>

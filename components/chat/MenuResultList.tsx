@@ -1,43 +1,30 @@
 import type { MenuToolResult } from "../../lib/client/chat";
+import type { CartSuccessOrigin } from "../success/CartSuccessNotification";
+import { ChatDishCard } from "./ChatDishCard";
 
 export function MenuResultList({
   dishes,
+  onAddDish,
 }: {
   dishes: MenuToolResult[];
+  onAddDish?: (
+    dish: MenuToolResult,
+    originRect?: CartSuccessOrigin,
+  ) => Promise<boolean>;
 }) {
   if (dishes.length === 0) return null;
 
   return (
-    <div className="mt-3 grid gap-2">
+    <div className="mt-3 grid grid-cols-1 gap-3 min-[480px]:grid-cols-2 xl:grid-cols-3">
       {dishes.slice(0, 6).map((dish, index) => (
-        <article
+        <ChatDishCard
           key={dish.id ?? `${dish.name}-${index}`}
-          className="rounded-2xl border border-stone-200 bg-white p-3"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <p className="text-sm font-black text-[#17211b]">{dish.name}</p>
-            {dish.price !== undefined && (
-              <p className="shrink-0 text-sm font-black text-emerald-800">
-                ₹{dish.price}
-              </p>
-            )}
-          </div>
-          <p className="mt-2 text-xs leading-5 text-stone-500">
-            {[
-              dish.vegType,
-              dish.jainFriendly ? "Jain-friendly" : null,
-              dish.spiceLevel !== undefined
-                ? `Spice ${dish.spiceLevel}/5`
-                : null,
-              dish.prepMinutes !== undefined
-                ? `${dish.prepMinutes} min`
-                : null,
-            ].filter(Boolean).join(" · ") || "Menu details available"}
-          </p>
-        </article>
+          dish={dish}
+          onAdd={onAddDish}
+        />
       ))}
       {dishes.length > 6 && (
-        <p className="text-xs font-bold text-stone-400">
+        <p className="text-xs font-bold text-[#6b6b6b]">
           +{dishes.length - 6} more menu items
         </p>
       )}

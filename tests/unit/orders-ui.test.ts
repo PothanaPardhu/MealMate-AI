@@ -267,9 +267,9 @@ describe("order status and cancellation rules", () => {
     expect(markup).toContain("Cancelled");
     expect(markup).toContain(`href="/orders/${encodeURIComponent(id)}"`);
     expect(markup).toContain(`Order ID: <span class="font-mono">${id}</span>`);
-    expect(markup).toContain("break-all");
-    expect(markup).toContain("border-rose-200 bg-rose-50/50");
-    expect(markup).toContain("focus-visible:outline");
+    expect(markup).toContain("overflow-wrap-anywhere");
+    expect(markup).toContain("border-[#e7d8c9] bg-[#f5f2ec]");
+    expect(markup).toContain("tg-button-secondary");
   });
 });
 

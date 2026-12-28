@@ -5,24 +5,28 @@ import {
   extractToolExecutions,
   getChatText,
   type ChatMessage,
+  type MenuToolResult,
 } from "../../lib/client/chat";
-import { ToolExecutionTimeline } from "./ToolExecutionTimeline";
-import { RestaurantResultCard } from "./RestaurantResultCard";
-import { MenuResultList } from "./MenuResultList";
-import { OrderSuccessConfirmation } from "../success/OrderSuccessConfirmation";
+import { ChatResponseRenderer } from "./ChatResponseRenderer";
 import type { PlacedOrderConfirmation } from "../../lib/client/order-approval";
+import type { CartSuccessOrigin } from "../success/CartSuccessNotification";
 
 export function ChatMessageList({
   messages,
   orderConfirmations,
   streaming,
   onRetry,
+  onAddDish,
   endRef,
 }: {
   messages: ChatMessage[];
   orderConfirmations: Record<string, PlacedOrderConfirmation>;
   streaming: boolean;
   onRetry: () => void;
+  onAddDish: (
+    dish: MenuToolResult,
+    originRect?: CartSuccessOrigin,
+  ) => Promise<boolean>;
   endRef: RefObject<HTMLDivElement | null>;
 }) {
   const copyText = async (text: string) => {
@@ -34,8 +38,14 @@ export function ChatMessageList({
   };
 
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">
-      <div className="mx-auto max-w-4xl space-y-5">
+    <div
+      data-chat-conversation
+      className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6"
+    >
+      <div
+        data-chat-content
+        className="mx-auto max-w-[1050px] space-y-5"
+      >
         {messages.map((message) => {
           const text = getChatText(message);
           const isUser = message.role === "user";
@@ -44,12 +54,6 @@ export function ChatMessageList({
           const toolExecutions = isUser
             ? []
             : extractToolExecutions(message);
-          const restaurants = toolExecutions.flatMap(
-            (execution) => execution.restaurants,
-          );
-          const dishes = toolExecutions.flatMap(
-            (execution) => execution.dishes,
-          );
 
           return (
             <article
@@ -57,63 +61,30 @@ export function ChatMessageList({
               className={`flex ${isUser ? "justify-end" : "justify-start"}`}
             >
               <div
-                className={`max-w-[92%] rounded-[1.35rem] px-3 py-3 text-sm leading-7 sm:max-w-[78%] sm:px-4 ${
+                className={`max-w-[92%] rounded-[24px] px-4 py-3 text-sm leading-7 sm:max-w-[78%] ${
                   isUser
-                    ? "rounded-br-md bg-emerald-700 text-white"
-                    : "rounded-bl-md border border-stone-200 bg-white text-stone-700 shadow-sm"
+                    ? "rounded-br-md bg-gradient-to-br from-[#ea580c] to-[#c2410c] text-white"
+                    : "rounded-bl-md border border-[#e7d8c9] bg-white text-[#1f1f1f] shadow-[0_10px_30px_rgba(120,60,20,.08)]"
                 }`}
               >
                 {!isUser && (
-                  <p className="mb-1 text-xs font-black text-emerald-700">
+                  <p className="mb-1 text-xs font-black text-[#c2410c]">
                     Twiggy
                   </p>
                 )}
-                {!isUser && toolExecutions.length > 0 && (
-                  <ToolExecutionTimeline executions={toolExecutions} />
-                )}
-                {!isUser && restaurants.length > 0 && (
-                  <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {restaurants.slice(0, 6).map((restaurant, index) => (
-                      <RestaurantResultCard
-                        key={restaurant.id ?? `${restaurant.name}-${index}`}
-                        restaurant={restaurant}
-                      />
-                    ))}
-                  </div>
-                )}
-                {!isUser && dishes.length > 0 && (
-                  <MenuResultList dishes={dishes} />
-                )}
-                {placedOrder ? (
-                  <div className="mt-3">
-                    <OrderSuccessConfirmation
-                      key={placedOrder.id}
-                      order={placedOrder}
-                      compact
-                    />
-                  </div>
+                {!isUser ? (
+                  <ChatResponseRenderer
+                    text={text}
+                    toolExecutions={toolExecutions}
+                    placedOrder={placedOrder}
+                    canRetry={!streaming && isAssistantError}
+                    showActions={!streaming}
+                    onRetry={onRetry}
+                    onCopy={() => void copyText(text)}
+                    onAddDish={onAddDish}
+                  />
                 ) : (
                   <p className="whitespace-pre-wrap">{text}</p>
-                )}
-                {!isUser && text && !streaming && (
-                  <div className="mt-2 flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => void copyText(text)}
-                      className="text-xs font-bold text-stone-400 hover:text-stone-700"
-                    >
-                      Copy
-                    </button>
-                    {isAssistantError && (
-                      <button
-                        type="button"
-                        onClick={onRetry}
-                        className="text-xs font-bold text-emerald-700"
-                      >
-                        Retry
-                      </button>
-                    )}
-                  </div>
                 )}
               </div>
             </article>
@@ -121,11 +92,11 @@ export function ChatMessageList({
         })}
         {streaming && (
           <div className="flex justify-start" aria-live="polite">
-            <div className="rounded-[1.35rem] rounded-bl-md border border-stone-200 bg-white px-4 py-3 shadow-sm">
+            <div className="rounded-[24px] rounded-bl-md border border-[#e7d8c9] bg-white px-4 py-3 shadow-[0_10px_30px_rgba(120,60,20,.08)]">
               <div className="flex gap-1.5" aria-label="Twiggy is responding">
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-600" />
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400 [animation-delay:150ms]" />
-                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-300 [animation-delay:300ms]" />
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#ea580c]" />
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#ff9f1c] [animation-delay:150ms]" />
+                <span className="h-2 w-2 animate-pulse rounded-full bg-[#ffa36c] [animation-delay:300ms]" />
               </div>
             </div>
           </div>

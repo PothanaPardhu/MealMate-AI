@@ -4,6 +4,7 @@ import {
   type UIMessage,
   type UITools,
 } from "ai";
+import type { OrderStatus } from "./orders";
 
 export const CHAT_MAX_MESSAGE_LENGTH = 4_000;
 export const CHAT_MAX_MESSAGES = 24;
@@ -245,6 +246,7 @@ export interface RestaurantToolResult {
   priceBand?: number;
   openNow?: boolean | null;
   estimatedMinutes?: number | null;
+  lowestMatchingDishPrice?: number;
 }
 
 export interface MenuToolResult {
@@ -255,6 +257,67 @@ export interface MenuToolResult {
   jainFriendly?: boolean;
   spiceLevel?: number;
   prepMinutes?: number;
+  allergens?: string[];
+  rating?: number;
+  restaurantId?: string;
+}
+
+export interface ChatCartItem {
+  dishId?: string;
+  name: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+}
+
+export interface ChatCartView {
+  restaurant?: { id: string; name: string };
+  items: ChatCartItem[];
+  subtotal: number;
+  total: number;
+}
+
+export interface ChatOrderPreview {
+  restaurant: { id: string; name: string };
+  items: Array<{
+    dishId: string;
+    name: string;
+    quantity: number;
+    unitPrice: number;
+    lineTotal: number;
+  }>;
+  subtotal: number;
+  charges: Array<{ label: string; amount: number }>;
+  total: number;
+  estimatedDelivery: {
+    available: boolean;
+    approximate: boolean;
+    minutes: number | null;
+    distanceKm: number | null;
+  };
+}
+
+export interface ChatOrderStatus {
+  id: string;
+  orderNumber: string;
+  restaurantName?: string;
+  status: OrderStatus;
+  subtotal: number;
+  total: number;
+  placedAt?: string;
+  statusChangedAt?: string;
+  estimatedDeliveryAt?: string;
+  items: Array<{
+    dishName: string;
+    quantity: number;
+    unitPrice: number;
+    lineTotal: number;
+  }>;
+  statusHistory: Array<{
+    fromStatus: OrderStatus | null;
+    toStatus: OrderStatus;
+    createdAt: string;
+  }>;
 }
 
 export interface ToolExecution {
@@ -267,6 +330,9 @@ export interface ToolExecution {
   addedDishName?: string;
   restaurants: RestaurantToolResult[];
   dishes: MenuToolResult[];
+  cart?: ChatCartView;
+  orderPreview?: ChatOrderPreview;
+  orderStatus?: ChatOrderStatus;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -384,6 +450,12 @@ function mapRestaurantResults(output: unknown): RestaurantToolResult[] {
         ...(estimated && typeof estimated.minutes === "number"
           ? { estimatedMinutes: estimated.minutes }
           : {}),
+        ...(typeof restaurant.lowest_matching_dish_price === "number"
+          ? {
+              lowestMatchingDishPrice:
+                restaurant.lowest_matching_dish_price,
+            }
+          : {}),
       };
     });
 }
@@ -392,25 +464,252 @@ function mapMenuResults(output: unknown): MenuToolResult[] {
   if (!isRecord(output) || output.ok !== true) return [];
   const data = isRecord(output.data) ? output.data : null;
   if (!data || !Array.isArray(data.dishes)) return [];
+  const restaurant = isRecord(data.restaurant) ? data.restaurant : null;
+  const restaurantId =
+    restaurant && typeof restaurant.restaurant_id === "string"
+      ? restaurant.restaurant_id
+      : undefined;
   return data.dishes
     .filter(isRecord)
     .map((dish) => ({
-      ...(typeof dish.id === "string" ? { id: dish.id } : {}),
+      ...(typeof dish.id === "string"
+        ? { id: dish.id }
+        : typeof dish.dish_id === "string"
+          ? { id: dish.dish_id }
+          : {}),
       name: typeof dish.name === "string" ? dish.name : "Menu item",
       ...(typeof dish.price === "number" ? { price: dish.price } : {}),
       ...(typeof dish.vegType === "string"
         ? { vegType: dish.vegType }
-        : {}),
+        : typeof dish.veg_type === "string"
+          ? { vegType: dish.veg_type }
+          : {}),
       ...(typeof dish.jainFriendly === "boolean"
         ? { jainFriendly: dish.jainFriendly }
-        : {}),
+        : typeof dish.jain_friendly === "boolean"
+          ? { jainFriendly: dish.jain_friendly }
+          : {}),
       ...(typeof dish.spiceLevel === "number"
         ? { spiceLevel: dish.spiceLevel }
-        : {}),
+        : typeof dish.spice_level === "number"
+          ? { spiceLevel: dish.spice_level }
+          : {}),
       ...(typeof dish.prepMinutes === "number"
         ? { prepMinutes: dish.prepMinutes }
+        : typeof dish.prep_minutes === "number"
+          ? { prepMinutes: dish.prep_minutes }
+          : {}),
+      ...(Array.isArray(dish.allergens)
+        ? {
+            allergens: dish.allergens.filter(
+              (allergen): allergen is string =>
+                typeof allergen === "string",
+            ),
+          }
         : {}),
+      ...(typeof dish.rating === "number"
+        ? { rating: dish.rating }
+        : {}),
+      ...(restaurantId ? { restaurantId } : {}),
     }));
+}
+
+function mapCartResults(output: unknown): ChatCartView | undefined {
+  if (!isRecord(output) || output.ok !== true) return undefined;
+  const data = isRecord(output.data) ? output.data : null;
+  const cart = isRecord(data?.cart) ? data.cart : null;
+  if (!cart || !Array.isArray(cart.items)) return undefined;
+  const restaurant = isRecord(cart.restaurant) ? cart.restaurant : null;
+  const items = cart.items.filter(isRecord).map((item) => ({
+    ...(typeof item.dish_id === "string" ? { dishId: item.dish_id } : {}),
+    name: typeof item.name === "string" ? item.name : "Menu item",
+    quantity:
+      typeof item.quantity === "number" ? item.quantity : 0,
+    unitPrice:
+      typeof item.unit_price === "number" ? item.unit_price : 0,
+    lineTotal:
+      typeof item.line_total === "number" ? item.line_total : 0,
+  }));
+  if (
+    typeof cart.subtotal !== "number" ||
+    typeof cart.total !== "number"
+  ) {
+    return undefined;
+  }
+  return {
+    ...(restaurant &&
+    typeof restaurant.restaurant_id === "string" &&
+    typeof restaurant.name === "string"
+      ? {
+          restaurant: {
+            id: restaurant.restaurant_id,
+            name: restaurant.name,
+          },
+        }
+      : {}),
+    items,
+    subtotal: cart.subtotal,
+    total: cart.total,
+  };
+}
+
+function mapOrderPreview(output: unknown): ChatOrderPreview | undefined {
+  if (!isRecord(output) || output.ok !== true) return undefined;
+  const data = isRecord(output.data) ? output.data : null;
+  const restaurant = isRecord(data?.restaurant) ? data.restaurant : null;
+  if (
+    !data ||
+    !restaurant ||
+    typeof restaurant.restaurant_id !== "string" ||
+    typeof restaurant.name !== "string" ||
+    !Array.isArray(data.items) ||
+    typeof data.subtotal !== "number" ||
+    typeof data.total !== "number"
+  ) {
+    return undefined;
+  }
+  const estimated = isRecord(data.estimated_delivery)
+    ? data.estimated_delivery
+    : null;
+  return {
+    restaurant: {
+      id: restaurant.restaurant_id,
+      name: restaurant.name,
+    },
+    items: data.items.filter(isRecord).map((item) => ({
+      dishId:
+        typeof item.dish_id === "string" ? item.dish_id : "",
+      name: typeof item.name === "string" ? item.name : "Menu item",
+      quantity:
+        typeof item.quantity === "number" ? item.quantity : 0,
+      unitPrice:
+        typeof item.unit_price === "number" ? item.unit_price : 0,
+      lineTotal:
+        typeof item.line_total === "number" ? item.line_total : 0,
+    })),
+    subtotal: data.subtotal,
+    charges: Array.isArray(data.charges)
+      ? data.charges.filter(isRecord).map((charge) => ({
+          label:
+            typeof charge.label === "string"
+              ? charge.label
+              : "Charge",
+          amount:
+            typeof charge.amount === "number" ? charge.amount : 0,
+        }))
+      : [],
+    total: data.total,
+    estimatedDelivery: {
+      available:
+        typeof estimated?.available === "boolean"
+          ? estimated.available
+          : false,
+      approximate:
+        typeof estimated?.approximate === "boolean"
+          ? estimated.approximate
+          : false,
+      minutes:
+        typeof estimated?.minutes === "number"
+          ? estimated.minutes
+          : null,
+      distanceKm:
+        typeof estimated?.distance_km === "number"
+          ? estimated.distance_km
+          : null,
+    },
+  };
+}
+
+function mapOrderStatus(output: unknown): ChatOrderStatus | undefined {
+  if (!isRecord(output) || output.ok !== true) return undefined;
+  const data = isRecord(output.data) ? output.data : null;
+  const order = isRecord(data?.order) ? data.order : null;
+  if (
+    !order ||
+    typeof order.order_id !== "string" ||
+    typeof order.order_number !== "string" ||
+    typeof order.status !== "string" ||
+    typeof order.subtotal !== "number" ||
+    typeof order.total !== "number"
+  ) {
+    return undefined;
+  }
+  const status = order.status as OrderStatus;
+  const items = Array.isArray(data?.items) ? data.items : [];
+  const statusHistory = Array.isArray(data?.status_history)
+    ? data.status_history
+    : [];
+  return {
+    id: order.order_id,
+    orderNumber: order.order_number,
+    ...(typeof order.restaurant_name === "string"
+      ? { restaurantName: order.restaurant_name }
+      : {}),
+    status,
+    subtotal: order.subtotal,
+    total: order.total,
+    ...(typeof order.placed_at === "string"
+      ? { placedAt: order.placed_at }
+      : {}),
+    ...(typeof order.status_changed_at === "string"
+      ? { statusChangedAt: order.status_changed_at }
+      : {}),
+    ...(typeof order.estimated_delivery_at === "string"
+      ? { estimatedDeliveryAt: order.estimated_delivery_at }
+      : {}),
+    items: items.filter(isRecord).map((item) => ({
+      dishName:
+        typeof item.dish_name === "string"
+          ? item.dish_name
+          : "Menu item",
+      quantity:
+        typeof item.quantity === "number" ? item.quantity : 0,
+      unitPrice:
+        typeof item.unit_price === "number" ? item.unit_price : 0,
+      lineTotal:
+        typeof item.line_total === "number" ? item.line_total : 0,
+    })),
+    statusHistory: statusHistory.filter(isRecord).map((event) => ({
+      fromStatus:
+        typeof event.from_status === "string"
+          ? (event.from_status as OrderStatus)
+          : null,
+      toStatus: event.to_status as OrderStatus,
+      createdAt:
+        typeof event.created_at === "string"
+          ? event.created_at
+          : "",
+    })),
+  };
+}
+
+function mapPlacedOrCancelledOrder(
+  output: unknown,
+): ChatOrderStatus | undefined {
+  if (!isRecord(output) || output.ok !== true) return undefined;
+  const data = isRecord(output.data) ? output.data : null;
+  if (
+    !data ||
+    typeof data.order_id !== "string" ||
+    typeof data.order_number !== "string" ||
+    typeof data.status !== "string" ||
+    typeof data.subtotal !== "number" ||
+    typeof data.total !== "number"
+  ) {
+    return undefined;
+  }
+  return {
+    id: data.order_id,
+    orderNumber: data.order_number,
+    status: data.status as OrderStatus,
+    subtotal: data.subtotal,
+    total: data.total,
+    ...(typeof data.status_changed_at === "string"
+      ? { statusChangedAt: data.status_changed_at }
+      : {}),
+    items: [],
+    statusHistory: [],
+  };
 }
 
 function addedDishNameFromOutput(
@@ -491,6 +790,20 @@ export function extractToolExecutions(
       ...(addedDishName ? { addedDishName } : {}),
       restaurants: mapRestaurantResults(record.output),
       dishes: mapMenuResults(record.output),
+      ...(name === "view_cart"
+        ? { cart: mapCartResults(record.output) }
+        : {}),
+      ...(name === "preview_order"
+        ? { orderPreview: mapOrderPreview(record.output) }
+        : {}),
+      ...(name === "track_order"
+        ? { orderStatus: mapOrderStatus(record.output) }
+        : {}),
+      ...(name === "place_order" || name === "cancel_order"
+        ? {
+            orderStatus: mapPlacedOrCancelledOrder(record.output),
+          }
+        : {}),
     };
     const existingIndex = executions.findIndex(
       (item) => item.key === execution.key,
@@ -524,6 +837,11 @@ export function extractToolExecutions(
           execution.dishes.length > 0
             ? execution.dishes
             : existing.dishes,
+        cart: execution.cart ?? existing.cart,
+        orderPreview:
+          execution.orderPreview ?? existing.orderPreview,
+        orderStatus:
+          execution.orderStatus ?? existing.orderStatus,
       };
     }
   });

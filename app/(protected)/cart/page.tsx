@@ -136,13 +136,13 @@ export default function CartPage() {
 
   return (
     <AppShell title="Cart">
-      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#c2410c]">
               Your order
             </p>
-            <h1 className="mt-2 text-3xl font-black tracking-tight text-[#17211b]">
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#1f1f1f]">
               Cart
             </h1>
           </div>
@@ -151,7 +151,7 @@ export default function CartPage() {
               type="button"
               onClick={refreshCart}
               disabled={loading}
-              className="min-h-11 rounded-2xl border border-stone-300 bg-white px-4 text-sm font-bold text-stone-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="tg-button-secondary px-4 text-sm disabled:cursor-not-allowed"
             >
               Refresh
             </button>
@@ -160,7 +160,7 @@ export default function CartPage() {
                 type="button"
                 onClick={handleClearCart}
                 disabled={clearing || busyItemId !== null}
-                className="min-h-11 rounded-2xl border border-red-200 px-4 text-sm font-bold text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+                className="min-h-11 rounded-full border border-red-200 bg-white px-4 text-sm font-bold text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {clearing ? "Clearing..." : "Clear cart"}
               </button>
@@ -179,7 +179,7 @@ export default function CartPage() {
         {feedback && (
           <div
             role="status"
-            className="mt-5 rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
+            className="mt-5 rounded-2xl border border-[#c4ecfa] bg-[#f5f2ec] px-4 py-3 text-sm text-[#2f7d4a]"
           >
             {feedback}
           </div>
@@ -191,11 +191,11 @@ export default function CartPage() {
               {Array.from({ length: 3 }).map((_, index) => (
                 <div
                   key={index}
-                  className="h-36 animate-pulse rounded-[1.5rem] bg-stone-200"
+                  className="tg-skeleton h-36 rounded-[24px]"
                 />
               ))}
             </div>
-            <div className="h-64 animate-pulse rounded-[1.75rem] bg-stone-200" />
+            <div className="tg-skeleton h-64 rounded-[24px]" />
           </div>
         ) : placedOrder ? (
           <div className="mt-6 max-w-3xl">
@@ -205,14 +205,14 @@ export default function CartPage() {
             />
           </div>
         ) : !cart || cart.items.length === 0 ? (
-          <div className="mt-6 rounded-[2rem] border border-dashed border-stone-300 bg-white px-6 py-16 text-center">
-            <p className="text-2xl font-black text-[#17211b]">Your cart is empty.</p>
-            <p className="mt-2 text-sm text-stone-500">
+          <div className="tg-card mt-6 border-dashed px-6 py-16 text-center">
+            <p className="text-2xl font-extrabold text-[#1f1f1f]">Your cart is empty.</p>
+            <p className="mt-2 text-sm text-[#6b6b6b]">
               Browse a menu and add a dish to begin.
             </p>
             <Link
               href="/restaurants"
-              className="mt-5 inline-flex min-h-11 items-center rounded-2xl bg-emerald-700 px-5 text-sm font-bold text-white"
+              className="tg-button-primary mt-5 inline-flex items-center px-5 text-sm"
             >
               Browse restaurants
             </Link>
@@ -221,11 +221,11 @@ export default function CartPage() {
           <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_360px]">
             <section className="space-y-4" aria-label="Cart items">
               {cart.restaurant && (
-                <div className="rounded-[1.5rem] border border-emerald-100 bg-emerald-50 px-5 py-4">
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+                <div className="rounded-[24px] border border-[#e7d8c9] bg-[#f5f2ec] px-5 py-4">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#c2410c]">
                     Restaurant
                   </p>
-                  <p className="mt-1 font-black text-emerald-900">
+                  <p className="mt-1 font-extrabold text-[#1f1f1f]">
                     {cart.restaurant.name}
                   </p>
                 </div>
@@ -246,8 +246,8 @@ export default function CartPage() {
               ))}
             </section>
 
-            <aside className="h-fit rounded-[1.75rem] border border-stone-200 bg-white p-5 shadow-sm lg:sticky lg:top-24">
-              <h2 className="text-lg font-black text-[#17211b]">
+            <aside className="tg-card sticky bottom-[calc(96px+env(safe-area-inset-bottom))] z-20 h-fit p-5 lg:sticky lg:top-24">
+              <h2 className="text-lg font-extrabold text-[#1f1f1f]">
                 Order summary
               </h2>
               <div className="mt-5">
@@ -257,7 +257,7 @@ export default function CartPage() {
                   total={cart.total}
                 />
               </div>
-              <p className="mt-4 text-xs leading-5 text-stone-500">
+              <p className="mt-4 text-xs leading-5 text-[#6b6b6b]">
                 {itemCount} {itemCount === 1 ? "item" : "items"}
               </p>
 
@@ -303,7 +303,7 @@ export default function CartPage() {
                     busyItemId !== null ||
                     missingAddress
                   }
-                  className="mt-5 min-h-12 w-full rounded-2xl bg-emerald-700 px-5 text-sm font-bold text-white shadow-[0_12px_30px_rgba(5,150,105,.18)] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="tg-button-primary mt-5 w-full px-5 text-sm disabled:cursor-not-allowed"
                 >
                   {previewing ? "Creating preview..." : "Preview order"}
                 </button>

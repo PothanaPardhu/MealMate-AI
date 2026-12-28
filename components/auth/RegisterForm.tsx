@@ -75,7 +75,7 @@ export function RegisterForm() {
         </div>
       )}
       <div>
-        <label htmlFor="register-name" className="text-sm font-bold text-stone-800">
+        <label htmlFor="register-name" className="text-sm font-bold text-[#1f1f1f]">
           Full name
         </label>
         <input
@@ -83,12 +83,12 @@ export function RegisterForm() {
           autoComplete="name"
           value={fields.fullName}
           onChange={(event) => setFields((value) => ({ ...value, fullName: event.target.value }))}
-          className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+          className="tg-input mt-2 w-full px-4 text-sm"
         />
         {errors.fullName && <p className="mt-2 text-xs font-semibold text-red-700">{errors.fullName}</p>}
       </div>
       <div>
-        <label htmlFor="register-email" className="text-sm font-bold text-stone-800">
+        <label htmlFor="register-email" className="text-sm font-bold text-[#1f1f1f]">
           Email
         </label>
         <input
@@ -97,12 +97,12 @@ export function RegisterForm() {
           autoComplete="email"
           value={fields.email}
           onChange={(event) => setFields((value) => ({ ...value, email: event.target.value }))}
-          className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+          className="tg-input mt-2 w-full px-4 text-sm"
         />
         {errors.email && <p className="mt-2 text-xs font-semibold text-red-700">{errors.email}</p>}
       </div>
       <div>
-        <label htmlFor="register-password" className="text-sm font-bold text-stone-800">
+        <label htmlFor="register-password" className="text-sm font-bold text-[#1f1f1f]">
           Password
         </label>
         <input
@@ -111,26 +111,26 @@ export function RegisterForm() {
           autoComplete="new-password"
           value={fields.password}
           onChange={(event) => setFields((value) => ({ ...value, password: event.target.value }))}
-          className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+          className="tg-input mt-2 w-full px-4 text-sm"
         />
         {errors.password && <p className="mt-2 text-xs font-semibold text-red-700">{errors.password}</p>}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="register-city" className="text-sm font-bold text-stone-800">
-            City <span className="font-normal text-stone-400">(optional)</span>
+          <label htmlFor="register-city" className="text-sm font-bold text-[#1f1f1f]">
+            City <span className="font-normal text-[#6b6b6b]">(optional)</span>
           </label>
           <input
             id="register-city"
             autoComplete="address-level2"
             value={fields.city}
             onChange={(event) => setFields((value) => ({ ...value, city: event.target.value }))}
-            className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+            className="tg-input mt-2 w-full px-4 text-sm"
           />
           {errors.city && <p className="mt-2 text-xs font-semibold text-red-700">{errors.city}</p>}
         </div>
         <div>
-          <label htmlFor="register-budget" className="text-sm font-bold text-stone-800">
+          <label htmlFor="register-budget" className="text-sm font-bold text-[#1f1f1f]">
             Default budget
           </label>
           <input
@@ -138,27 +138,27 @@ export function RegisterForm() {
             inputMode="numeric"
             value={fields.defaultBudget}
             onChange={(event) => setFields((value) => ({ ...value, defaultBudget: event.target.value }))}
-            className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+            className="tg-input mt-2 w-full px-4 text-sm"
           />
           {errors.defaultBudget && <p className="mt-2 text-xs font-semibold text-red-700">{errors.defaultBudget}</p>}
         </div>
       </div>
       <div>
-        <label htmlFor="register-address" className="text-sm font-bold text-stone-800">
-          Delivery address <span className="font-normal text-stone-400">(optional)</span>
+        <label htmlFor="register-address" className="text-sm font-bold text-[#1f1f1f]">
+          Delivery address <span className="font-normal text-[#6b6b6b]">(optional)</span>
         </label>
         <input
           id="register-address"
           autoComplete="street-address"
           value={fields.address}
           onChange={(event) => setFields((value) => ({ ...value, address: event.target.value }))}
-          className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+          className="tg-input mt-2 w-full px-4 text-sm"
         />
         {errors.address && <p className="mt-2 text-xs font-semibold text-red-700">{errors.address}</p>}
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="register-diet" className="text-sm font-bold text-stone-800">
+          <label htmlFor="register-diet" className="text-sm font-bold text-[#1f1f1f]">
             Diet preference
           </label>
           <select
@@ -168,7 +168,7 @@ export function RegisterForm() {
               ...value,
               diet: event.target.value as RegistrationFields["diet"],
             }))}
-            className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+            className="tg-input mt-2 w-full px-4 text-sm"
           >
             <option value="veg">Vegetarian</option>
             <option value="jain">Jain</option>
@@ -177,28 +177,28 @@ export function RegisterForm() {
           </select>
         </div>
         <div>
-          <label htmlFor="register-allergens" className="text-sm font-bold text-stone-800">
-            Allergens <span className="font-normal text-stone-400">(optional)</span>
+          <label htmlFor="register-allergens" className="text-sm font-bold text-[#1f1f1f]">
+            Allergens <span className="font-normal text-[#6b6b6b]">(optional)</span>
           </label>
           <input
             id="register-allergens"
             placeholder="peanut, dairy"
             value={allergenText}
             onChange={(event) => setAllergenText(event.target.value)}
-            className="mt-2 min-h-12 w-full rounded-2xl border border-stone-300 bg-white px-4 text-sm outline-none transition focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+            className="tg-input mt-2 w-full px-4 text-sm"
           />
         </div>
       </div>
       <button
         type="submit"
         disabled={submitting}
-        className="min-h-12 w-full rounded-2xl bg-emerald-700 px-5 text-sm font-bold text-white shadow-[0_12px_30px_rgba(5,150,105,.18)] transition hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="tg-button-primary w-full px-5 text-sm"
       >
         {submitting ? "Creating account..." : "Create account"}
       </button>
-      <p className="text-center text-sm text-stone-600">
+      <p className="text-center text-sm text-[#6b6b6b]">
         Already have an account?{" "}
-        <Link href="/login" className="font-bold text-emerald-700 hover:text-emerald-800">
+        <Link href="/login" className="font-bold text-[#c2410c] hover:text-[#ea580c]">
           Sign in
         </Link>
       </p>

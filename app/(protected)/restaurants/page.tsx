@@ -34,6 +34,7 @@ export default function RestaurantsPage() {
   const [cart, setCart] = useState<CartView | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const profileDefaults = useMemo(
     () => ({
@@ -104,48 +105,105 @@ export default function RestaurantsPage() {
 
   return (
     <AppShell title="Restaurants">
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.18em] text-emerald-700">
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#c2410c]">
               Discover
             </p>
-            <h1 className="mt-2 text-3xl font-black tracking-tight text-[#17211b]">
+            <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-[#1f1f1f]">
               Find your next meal
             </h1>
           </div>
-          <div className="inline-flex min-h-11 items-center rounded-2xl border border-emerald-200 bg-emerald-50 px-4 text-sm font-bold text-emerald-800">
+          <div className="inline-flex min-h-11 items-center rounded-full border border-[#e7d8c9] bg-white px-4 text-sm font-bold text-[#c2410c]">
             Cart: {cart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0}
             {" · "}₹{cart?.total ?? 0}
           </div>
         </div>
 
-        <section className="mt-6 rounded-[1.75rem] border border-stone-200 bg-white p-4 shadow-sm sm:p-5">
+        <div className="mt-6 flex justify-end md:hidden">
+          <button
+            type="button"
+            onClick={() => setFiltersOpen(true)}
+            className="tg-button-secondary inline-flex items-center gap-2 px-5 text-sm"
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              className="h-5 w-5"
+            >
+              <path d="M4 6h16M7 12h10M10 18h4" />
+            </svg>
+            Filters
+          </button>
+        </div>
+
+        {filtersOpen && (
+          <button
+            type="button"
+            aria-label="Close filters"
+            onClick={() => setFiltersOpen(false)}
+            className="fixed inset-0 z-40 bg-[#262626]/45 md:hidden"
+          />
+        )}
+
+        <section
+          className={`${
+            filtersOpen
+              ? "fixed inset-x-0 bottom-0 z-50 max-h-[88dvh] overflow-y-auto rounded-t-[32px]"
+              : "hidden"
+          } mt-6 border border-[#e7d8c9] bg-white p-5 shadow-[0_10px_30px_rgba(120,60,20,.08)] md:block md:relative md:inset-auto md:max-h-none md:overflow-visible md:rounded-[24px] md:p-5`}
+        >
+          <div className="mb-5 flex items-center justify-between md:hidden">
+            <h2 className="text-lg font-extrabold text-[#1f1f1f]">Filters</h2>
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(false)}
+              className="tg-icon-button"
+              aria-label="Close filters"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                className="h-5 w-5"
+              >
+                <path d="M6 6l12 12M18 6 6 18" />
+              </svg>
+            </button>
+          </div>
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             <div>
-              <label htmlFor="restaurant-city" className="text-xs font-bold text-stone-600">
+              <label htmlFor="restaurant-city" className="text-xs font-bold text-[#6b6b6b]">
                 City
               </label>
               <input
                 id="restaurant-city"
                 value={filters.city}
                 onChange={(event) => setFilter("city", event.target.value)}
-                className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+                className="tg-input mt-2 w-full px-3 text-sm"
               />
             </div>
             <div>
-              <label htmlFor="restaurant-cuisine" className="text-xs font-bold text-stone-600">
+              <label htmlFor="restaurant-cuisine" className="text-xs font-bold text-[#6b6b6b]">
                 Cuisine
               </label>
               <input
                 id="restaurant-cuisine"
                 value={filters.cuisine}
                 onChange={(event) => setFilter("cuisine", event.target.value)}
-                className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+                className="tg-input mt-2 w-full px-3 text-sm"
               />
             </div>
             <div>
-              <label htmlFor="restaurant-diet" className="text-xs font-bold text-stone-600">
+              <label htmlFor="restaurant-diet" className="text-xs font-bold text-[#6b6b6b]">
                 Dietary preference
               </label>
               <select
@@ -157,7 +215,7 @@ export default function RestaurantsPage() {
                     event.target.value as RestaurantFilters["diet"],
                   )
                 }
-                className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+                className="tg-input mt-2 w-full px-3 text-sm"
               >
                 <option value="">Saved preference</option>
                 <option value="veg">Vegetarian</option>
@@ -167,7 +225,7 @@ export default function RestaurantsPage() {
               </select>
             </div>
             <div>
-              <label htmlFor="restaurant-allergens" className="text-xs font-bold text-stone-600">
+              <label htmlFor="restaurant-allergens" className="text-xs font-bold text-[#6b6b6b]">
                 Exclude allergens
               </label>
               <input
@@ -195,13 +253,13 @@ export default function RestaurantsPage() {
                   }));
                 }}
                 placeholder="peanut, dairy"
-                className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+                className="tg-input mt-2 w-full px-3 text-sm"
               />
             </div>
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-5">
             <div>
-              <label htmlFor="restaurant-open" className="text-xs font-bold text-stone-600">
+              <label htmlFor="restaurant-open" className="text-xs font-bold text-[#6b6b6b]">
                 Availability
               </label>
               <select
@@ -210,7 +268,7 @@ export default function RestaurantsPage() {
                 onChange={(event) =>
                   setFilter("open", event.target.value as RestaurantFilters["open"])
                 }
-                className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+                className="tg-input mt-2 w-full px-3 text-sm"
               >
                 <option value="">Any</option>
                 <option value="true">Open only</option>
@@ -218,7 +276,7 @@ export default function RestaurantsPage() {
               </select>
             </div>
             <div>
-              <label htmlFor="restaurant-rating" className="text-xs font-bold text-stone-600">
+              <label htmlFor="restaurant-rating" className="text-xs font-bold text-[#6b6b6b]">
                 Minimum rating
               </label>
               <input
@@ -229,11 +287,11 @@ export default function RestaurantsPage() {
                 step="0.1"
                 value={filters.minRating}
                 onChange={(event) => setFilter("minRating", event.target.value)}
-                className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+                className="tg-input mt-2 w-full px-3 text-sm"
               />
             </div>
             <div>
-              <label htmlFor="restaurant-price" className="text-xs font-bold text-stone-600">
+              <label htmlFor="restaurant-price" className="text-xs font-bold text-[#6b6b6b]">
                 Price band
               </label>
               <select
@@ -245,7 +303,7 @@ export default function RestaurantsPage() {
                     event.target.value as RestaurantFilters["priceBand"],
                   )
                 }
-                className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 bg-white px-3 text-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+                className="tg-input mt-2 w-full px-3 text-sm"
               >
                 <option value="">Any</option>
                 <option value="1">₹</option>
@@ -255,7 +313,7 @@ export default function RestaurantsPage() {
               </select>
             </div>
             <div>
-              <label htmlFor="restaurant-budget" className="text-xs font-bold text-stone-600">
+              <label htmlFor="restaurant-budget" className="text-xs font-bold text-[#6b6b6b]">
                 Maximum dish budget
               </label>
               <input
@@ -263,11 +321,11 @@ export default function RestaurantsPage() {
                 inputMode="numeric"
                 value={filters.maxBudget}
                 onChange={(event) => setFilter("maxBudget", event.target.value)}
-                className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+                className="tg-input mt-2 w-full px-3 text-sm"
               />
             </div>
             <div>
-              <label htmlFor="restaurant-eta" className="text-xs font-bold text-stone-600">
+              <label htmlFor="restaurant-eta" className="text-xs font-bold text-[#6b6b6b]">
                 Maximum ETA
               </label>
               <input
@@ -276,7 +334,7 @@ export default function RestaurantsPage() {
                 value={filters.maxEtaMinutes}
                 onChange={(event) => setFilter("maxEtaMinutes", event.target.value)}
                 placeholder="Minutes"
-                className="mt-2 min-h-11 w-full rounded-xl border border-stone-300 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100"
+                className="tg-input mt-2 w-full px-3 text-sm"
               />
             </div>
           </div>
@@ -284,7 +342,7 @@ export default function RestaurantsPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="min-h-11 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-700 hover:bg-stone-50"
+              className="tg-button-secondary px-5 text-sm"
             >
               Reset filters
             </button>
@@ -292,30 +350,33 @@ export default function RestaurantsPage() {
         </section>
 
         {loading ? (
-          <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Loading restaurants">
+          <div
+            className="mt-6 grid gap-4 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4"
+            aria-label="Loading restaurants"
+          >
             {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="h-72 animate-pulse rounded-[1.75rem] bg-stone-200" />
+              <div key={index} className="tg-skeleton h-72 rounded-[24px]" />
             ))}
           </div>
         ) : error ? (
-          <div role="alert" className="mt-6 rounded-3xl border border-red-200 bg-red-50 p-6 text-sm text-red-800">
+          <div role="alert" className="mt-6 rounded-[24px] border border-red-200 bg-red-50 p-6 text-sm text-red-800">
             {error}
           </div>
         ) : result && result.restaurants.length === 0 ? (
-          <div className="mt-6 rounded-[2rem] border border-dashed border-stone-300 bg-white px-6 py-16 text-center">
-            <p className="font-black text-[#17211b]">No restaurants match these filters.</p>
-            <p className="mt-2 text-sm text-stone-500">Try clearing a filter or widening the search.</p>
+          <div className="tg-card mt-6 border-dashed px-6 py-16 text-center">
+            <p className="font-extrabold text-[#1f1f1f]">No restaurants match these filters.</p>
+            <p className="mt-2 text-sm text-[#6b6b6b]">Try clearing a filter or widening the search.</p>
             <button
               type="button"
               onClick={resetFilters}
-              className="mt-5 min-h-11 rounded-2xl bg-emerald-700 px-5 text-sm font-bold text-white"
+              className="tg-button-primary mt-5 px-5 text-sm"
             >
               Reset filters
             </button>
           </div>
         ) : (
           <>
-            <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-6 grid gap-4 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4">
               {result?.restaurants.map((restaurant) => (
                 <RestaurantCard key={restaurant.id} restaurant={restaurant} />
               ))}
@@ -326,18 +387,18 @@ export default function RestaurantsPage() {
                   type="button"
                   disabled={filters.page <= 1}
                   onClick={() => setFilter("page", filters.page - 1)}
-                  className="min-h-11 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-700 disabled:opacity-40"
+                  className="tg-button-secondary px-4 text-sm"
                 >
                   Previous
                 </button>
-                <span className="text-sm font-bold text-stone-500">
+                <span className="text-sm font-bold text-[#6b6b6b]">
                   Page {filters.page} of {totalPages}
                 </span>
                 <button
                   type="button"
                   disabled={filters.page >= totalPages}
                   onClick={() => setFilter("page", filters.page + 1)}
-                  className="min-h-11 rounded-xl border border-stone-300 px-4 text-sm font-bold text-stone-700 disabled:opacity-40"
+                  className="tg-button-secondary px-4 text-sm"
                 >
                   Next
                 </button>

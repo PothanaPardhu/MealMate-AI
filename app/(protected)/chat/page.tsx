@@ -7,6 +7,7 @@ import { ChatComposer } from "../../../components/chat/ChatComposer";
 import { ChatMessageList } from "../../../components/chat/ChatMessageList";
 import { OrderApprovalPanel, type ChatApprovalPreview } from "../../../components/orders/OrderApprovalPanel";
 import { CartSuccessNotification } from "../../../components/success/CartSuccessNotification";
+import type { CartSuccessOrigin } from "../../../components/success/CartSuccessNotification";
 import { useSession } from "../../../components/auth/SessionProvider";
 import {
   CHAT_MAX_MESSAGES,
@@ -19,8 +20,13 @@ import {
   streamChatResponse,
   validateChatText,
   type ChatMessage,
+  type MenuToolResult,
 } from "../../../lib/client/chat";
-import { fetchCart, type CartView } from "../../../lib/client/commerce";
+import {
+  addToCart,
+  fetchCart,
+  type CartView,
+} from "../../../lib/client/commerce";
 import { claimSuccessOnce } from "../../../lib/client/success";
 import type { PlacedOrderConfirmation } from "../../../lib/client/order-approval";
 
@@ -41,6 +47,7 @@ export default function ChatPage() {
     toolCallId: string;
     dishName?: string;
     itemCount?: number;
+    originRect?: CartSuccessOrigin;
   } | null>(null);
   const [orderConfirmations, setOrderConfirmations] = useState<
     Record<string, PlacedOrderConfirmation>
@@ -261,17 +268,48 @@ export default function ChatPage() {
     void submitText(getChatText(lastUser), baseMessages);
   }
 
+  async function handleAddDish(
+    dish: MenuToolResult,
+    originRect?: CartSuccessOrigin,
+  ): Promise<boolean> {
+    if (!dish.id || !dish.restaurantId) {
+      setError("This dish cannot be added because its restaurant is unavailable.");
+      return false;
+    }
+    setError("");
+    const result = await addToCart(dish.restaurantId, dish.id, 1);
+    if (!result.ok) {
+      setError(result.error);
+      return false;
+    }
+    setCart(result.cart);
+    setCartSuccess({
+      toolCallId: `direct-${dish.id}`,
+      dishName: dish.name,
+      itemCount: result.cart.items.reduce(
+        (total, item) => total + item.quantity,
+        0,
+      ),
+      originRect,
+    });
+    return true;
+  }
+
   const cartItemCount =
     cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
 
   return (
     <AppShell title="AI Chat">
-      <div className="flex h-[calc(100dvh-64px-68px-env(safe-area-inset-bottom))] min-h-[420px] flex-col lg:h-[calc(100dvh-80px)] lg:min-h-[560px]">
-        <div className="border-b border-stone-200 bg-white/80 px-4 py-3 sm:px-6">
-          <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
+      <div
+        data-chat-shell
+        className="mx-auto flex h-[calc(100dvh-64px-96px-env(safe-area-inset-bottom))] min-h-[420px] max-w-[1280px] flex-col md:h-[calc(100dvh-64px)] md:min-h-[560px] lg:h-[calc(100dvh-80px)]"
+      >
+        <div className="border-b border-[#e7d8c9] bg-[linear-gradient(145deg,#dcefc0,#fff1df,#ffe3d6)] px-4 py-3 sm:px-6">
+          <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-3">
             <Link
               href="/cart"
-              className="inline-flex min-h-11 items-center rounded-2xl border border-emerald-200 bg-emerald-50 px-4 text-sm font-bold text-emerald-800"
+              data-cart-target
+              className="tg-button-secondary inline-flex items-center px-4 text-sm text-[#c2410c]"
             >
               <span key={cartItemCount} className="inline-block cart-count-pulse">
                 Cart · {cartItemCount} · ₹{cart?.total ?? 0}
@@ -281,7 +319,7 @@ export default function ChatPage() {
               type="button"
               onClick={newChat}
               disabled={messages.length === 0}
-              className="min-h-11 rounded-2xl border border-stone-300 px-4 text-sm font-bold text-stone-700 disabled:cursor-not-allowed disabled:opacity-40"
+              className="tg-button-secondary px-4 text-sm disabled:cursor-not-allowed"
             >
               New chat
             </button>
@@ -289,10 +327,11 @@ export default function ChatPage() {
         </div>
 
         {cartSuccess && (
-          <div className="mx-auto w-full max-w-4xl px-4 pt-3 sm:px-6">
+          <div className="mx-auto w-full max-w-[1050px] px-4 pt-3 sm:px-6">
             <CartSuccessNotification
               dishName={cartSuccess.dishName}
               itemCount={cartSuccess.itemCount}
+              originRect={cartSuccess.originRect}
               onDismiss={() => setCartSuccess(null)}
             />
           </div>
@@ -300,22 +339,25 @@ export default function ChatPage() {
 
         {messages.length === 0 ? (
           <div className="flex min-h-0 flex-1 items-center overflow-y-auto px-4 py-8 sm:px-6">
-            <div className="mx-auto w-full max-w-4xl">
+            <div
+              data-chat-content
+              className="mx-auto w-full max-w-[1050px]"
+            >
               <div className="flex items-center gap-3">
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-700 text-sm font-black text-white">
+                <span className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-[#ea580c] to-[#c2410c] text-sm font-black text-white shadow-[0_10px_26px_rgba(234,88,12,.24)]">
                   TG
                 </span>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#c2410c]">
                     Twiggy is ready
                   </p>
-                  <h1 className="mt-1 text-2xl font-black tracking-tight text-[#17211b] sm:text-3xl">
+                  <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#1f1f1f] sm:text-3xl">
                     What are you craving?
                   </h1>
                 </div>
               </div>
               {profile && (
-                <p className="mt-5 max-w-2xl text-sm leading-6 text-stone-600">
+                <p className="mt-5 max-w-2xl text-sm leading-6 text-[#6b6b6b]">
                   Your saved preferences can guide this conversation
                   {profile.city ? ` in ${profile.city}` : ""}.
                 </p>
@@ -327,7 +369,7 @@ export default function ChatPage() {
                     type="button"
                     onClick={() => void submitText(prompt)}
                     disabled={streaming}
-                    className="min-h-16 rounded-2xl border border-stone-200 bg-white p-4 text-left text-sm font-bold text-stone-700 shadow-sm transition hover:border-emerald-200 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-16 rounded-full border border-[#e7d8c9] bg-white px-5 py-4 text-left text-sm font-bold text-[#1f1f1f] shadow-[0_10px_30px_rgba(120,60,20,.08)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {prompt}
                   </button>
@@ -341,12 +383,13 @@ export default function ChatPage() {
             orderConfirmations={orderConfirmations}
             streaming={streaming}
             onRetry={retry}
+            onAddDish={handleAddDish}
             endRef={endRef}
           />
         )}
 
         {chatApproval && (
-          <div className="mx-auto w-[calc(100%-2rem)] max-w-4xl">
+          <div className="mx-auto w-[calc(100%-2rem)] max-w-[1050px]">
             <OrderApprovalPanel
               mode="chat"
               handle={chatApproval.handle}
@@ -395,7 +438,7 @@ export default function ChatPage() {
         {error && (
           <div
             role="alert"
-            className="mx-auto mb-2 w-[calc(100%-2rem)] max-w-4xl rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+            className="mx-auto mb-2 w-[calc(100%-2rem)] max-w-[1050px] rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
           >
             {error}
           </div>
