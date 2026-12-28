@@ -20,6 +20,7 @@ import { ChatRestaurantGrid } from "../../components/chat/ChatRestaurantGrid";
 import { MenuResultList } from "../../components/chat/MenuResultList";
 import { ChatOrderStatus } from "../../components/chat/ChatOrderStatus";
 import { ChatResponseRenderer } from "../../components/chat/ChatResponseRenderer";
+import { ChatMessageList } from "../../components/chat/ChatMessageList";
 
 describe("chat UI state and validation", () => {
   afterEach(() => {
@@ -714,6 +715,23 @@ describe("chat UI state and validation", () => {
     expect(restaurantMarkup).toContain("min-[480px]:grid-cols-2");
     expect(dishMarkup).toContain("grid-cols-1");
     expect(dishMarkup).toContain("min-[480px]:grid-cols-2");
+  });
+
+  it("hides the mobile chat conversation scrollbar", () => {
+    const markup = renderToStaticMarkup(
+      createElement(ChatMessageList, {
+        messages: [createUserChatMessage("Find vegetarian food.")],
+        orderConfirmations: {},
+        streaming: false,
+        onRetry: () => {},
+        onAddDish: async () => false,
+        endRef: { current: null },
+      }),
+    );
+
+    expect(markup).toContain("tg-chat-scrollbar-hidden");
+    expect(markup).toContain("overflow-y-auto");
+    expect(markup).toContain("overscroll-contain");
   });
 
   it("uses a vertical chat status layout below 480px", () => {

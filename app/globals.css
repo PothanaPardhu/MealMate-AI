@@ -91,6 +91,18 @@ select {
   overflow-wrap: anywhere;
 }
 
+.tg-chat-scrollbar-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  overscroll-behavior: contain;
+}
+
+.tg-chat-scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 .tg-button-primary {
   min-height: 56px;
   border-radius: 999px;

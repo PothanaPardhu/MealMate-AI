@@ -40,7 +40,7 @@ export function ChatMessageList({
   return (
     <div
       data-chat-conversation
-      className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6"
+      className="tg-chat-scrollbar-hidden min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-6"
     >
       <div
         data-chat-content
