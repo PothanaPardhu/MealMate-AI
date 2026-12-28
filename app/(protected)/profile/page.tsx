@@ -1,15 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AppShell } from "../../../components/app/AppShell";
 import { ProfileForm } from "../../../components/profile/ProfileForm";
+import { useSession } from "../../../components/auth/SessionProvider";
 import { fetchProfile } from "../../../lib/client/profile";
 import type { SessionProfile } from "../../../lib/client/session";
 
 export default function ProfilePage() {
+  const router = useRouter();
+  const { logout } = useSession();
   const [profile, setProfile] = useState<SessionProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [logoutError, setLogoutError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -26,6 +32,18 @@ export default function ProfilePage() {
       active = false;
     };
   }, []);
+
+  async function handleLogout() {
+    setLogoutError("");
+    setLoggingOut(true);
+    const result = await logout();
+    setLoggingOut(false);
+    if (!result.ok) {
+      setLogoutError(result.error ?? "Could not log out.");
+      return;
+    }
+    router.replace("/");
+  }
 
   return (
     <AppShell title="Profile">
@@ -60,6 +78,38 @@ export default function ProfilePage() {
               <ProfileForm initialProfile={profile} mode="profile" />
             </div>
           )}
+
+          <div className="mt-8 border-t border-[#e7d8c9] pt-6">
+            <button
+              type="button"
+              onClick={handleLogout}
+              disabled={loggingOut}
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-red-300 bg-white px-5 text-sm font-bold text-red-700 transition hover:-translate-y-0.5 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+              >
+                <path d="M10 5H5v14h5" />
+                <path d="M14 8l4 4-4 4M18 12H9" />
+              </svg>
+              {loggingOut ? "Logging out..." : "Log out"}
+            </button>
+            {logoutError && (
+              <div
+                role="alert"
+                className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+              >
+                {logoutError}
+              </div>
+            )}
+          </div>
         </section>
       </div>
     </AppShell>

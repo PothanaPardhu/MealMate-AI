@@ -302,15 +302,31 @@ export default function ChatPage() {
     <AppShell title="AI Chat">
       <div
         data-chat-shell
-        className="mx-auto flex h-[calc(100dvh-64px-96px-env(safe-area-inset-bottom))] min-h-[420px] max-w-[1280px] flex-col md:h-[calc(100dvh-64px)] md:min-h-[560px] lg:h-[calc(100dvh-80px)]"
+        className="mx-auto flex h-[calc(100dvh-64px-96px-env(safe-area-inset-bottom))] min-h-[420px] max-w-[1280px] flex-col overflow-hidden md:h-[calc(100dvh-64px)] md:min-h-[560px] lg:h-[calc(100dvh-80px)]"
       >
-        <div className="border-b border-[#e7d8c9] bg-[linear-gradient(145deg,#dcefc0,#fff1df,#ffe3d6)] px-4 py-3 sm:px-6">
+        <div
+          data-chat-header
+          className="relative z-10 shrink-0 border-b border-[#e7d8c9] bg-[linear-gradient(145deg,#dcefc0,#fff1df,#ffe3d6)] px-4 py-3 sm:px-6"
+        >
           <div className="mx-auto flex max-w-[1280px] items-center justify-between gap-3">
             <Link
               href="/cart"
               data-cart-target
-              className="tg-button-secondary inline-flex items-center px-4 text-sm text-[#c2410c]"
+              className="tg-button-secondary inline-flex items-center gap-2 px-4 text-sm text-[#c2410c]"
             >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+              >
+                <path d="M5 8h14l-1 13H6L5 8Z" />
+                <path d="M9 8V6a3 3 0 0 1 6 0v2" />
+              </svg>
               <span key={cartItemCount} className="inline-block cart-count-pulse">
                 Cart · {cartItemCount} · ₹{cart?.total ?? 0}
               </span>
@@ -319,8 +335,19 @@ export default function ChatPage() {
               type="button"
               onClick={newChat}
               disabled={messages.length === 0}
-              className="tg-button-secondary px-4 text-sm disabled:cursor-not-allowed"
+              className="tg-button-secondary inline-flex items-center gap-2 px-4 text-sm disabled:cursor-not-allowed"
             >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                className="h-5 w-5"
+              >
+                <path d="M12 5v14M5 12h14" />
+              </svg>
               New chat
             </button>
           </div>
@@ -338,10 +365,13 @@ export default function ChatPage() {
         )}
 
         {messages.length === 0 ? (
-          <div className="flex min-h-0 flex-1 items-center overflow-y-auto px-4 py-8 sm:px-6">
+          <div
+            data-chat-welcome
+            className="flex min-h-0 flex-1 items-start overflow-visible px-4 py-4 sm:items-center sm:px-6 sm:py-8"
+          >
             <div
               data-chat-content
-              className="mx-auto w-full max-w-[1050px]"
+              className="mx-auto w-full max-w-[1050px] shrink-0"
             >
               <div className="flex items-center gap-3">
                 <span className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-[#ea580c] to-[#c2410c] text-sm font-black text-white shadow-[0_10px_26px_rgba(234,88,12,.24)]">
@@ -357,19 +387,19 @@ export default function ChatPage() {
                 </div>
               </div>
               {profile && (
-                <p className="mt-5 max-w-2xl text-sm leading-6 text-[#6b6b6b]">
+                <p className="tg-chat-profile mt-4 max-w-2xl text-sm leading-6 text-[#6b6b6b] sm:mt-5">
                   Your saved preferences can guide this conversation
                   {profile.city ? ` in ${profile.city}` : ""}.
                 </p>
               )}
-              <div className="mt-7 grid gap-3 sm:grid-cols-2">
+              <div className="mt-5 grid grid-cols-1 gap-2 sm:mt-7 sm:grid-cols-2 sm:gap-3">
                 {suggestedPrompts.map((prompt) => (
                   <button
                     key={prompt}
                     type="button"
                     onClick={() => void submitText(prompt)}
                     disabled={streaming}
-                    className="min-h-16 rounded-full border border-[#e7d8c9] bg-white px-5 py-4 text-left text-sm font-bold text-[#1f1f1f] shadow-[0_10px_30px_rgba(120,60,20,.08)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-[50px] rounded-full border border-[#e7d8c9] bg-white px-3 py-2 text-left text-xs font-bold leading-5 text-[#1f1f1f] shadow-[0_10px_30px_rgba(120,60,20,.08)] transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-16 sm:px-5 sm:py-4 sm:text-sm"
                   >
                     {prompt}
                   </button>

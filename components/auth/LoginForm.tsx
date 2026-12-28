@@ -105,6 +105,25 @@ export function LoginForm() {
       >
         {submitting ? "Signing in..." : "Sign in"}
       </button>
+      <Link
+        href="/"
+        className="tg-button-secondary inline-flex w-full items-center justify-center gap-2 px-5 text-sm"
+      >
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="h-5 w-5"
+        >
+          <path d="M3 11.5 12 4l9 7.5" />
+          <path d="M5.5 10v9.5h13V10" />
+        </svg>
+        Back to launch page
+      </Link>
       <p className="text-center text-sm text-[#6b6b6b]">
         New to Twiggy?{" "}
         <Link

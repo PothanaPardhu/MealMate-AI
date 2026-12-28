@@ -38,7 +38,7 @@ export function ChatComposer({
     <form
       onSubmit={handleSubmit}
       data-chat-composer
-      className="sticky bottom-[calc(96px+env(safe-area-inset-bottom))] z-20 mx-3 mb-3 w-[calc(100%-1.5rem)] rounded-[28px] border border-[#e7d8c9] bg-white/95 p-2 shadow-[0_10px_30px_rgba(120,60,20,.12)] backdrop-blur-xl sm:mx-5 sm:w-[calc(100%-2.5rem)] md:bottom-4 md:mx-auto md:w-full md:max-w-[1050px]"
+      className="relative z-20 mx-3 mb-3 w-[calc(100%-1.5rem)] shrink-0 rounded-[28px] border border-[#e7d8c9] bg-white/95 p-2 shadow-[0_10px_30px_rgba(120,60,20,.12)] backdrop-blur-xl sm:mx-5 sm:w-[calc(100%-2.5rem)] md:mx-auto md:w-full md:max-w-[1050px]"
     >
       <div className="mx-auto flex max-w-[1050px] items-end gap-2">
         <label htmlFor="chat-message" className="sr-only">

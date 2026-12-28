@@ -59,6 +59,12 @@ select {
     text-size-adjust: 100%;
   }
 
+  @media (max-width: 639px) and (max-height: 760px) {
+    .tg-chat-profile {
+      display: none;
+    }
+  }
+
   input,
   textarea,
   select,
