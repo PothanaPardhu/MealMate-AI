@@ -108,14 +108,43 @@ export function createTimedMcpFetch(
   fetcher: FetchLike = fetch,
   timeoutMs = MCP_REQUEST_TIMEOUT_MS,
 ): FetchLike {
-  return (input, init) => {
+  return async (input, init) => {
+    const method = init?.method ?? "GET";
+    let pathname = "/";
+    try {
+      pathname = new URL(input.toString(), "http://localhost").pathname;
+    } catch {
+      // Keep diagnostic logging from changing fetch behavior.
+    }
     const signals = [AbortSignal.timeout(timeoutMs)];
     if (init?.signal) signals.push(init.signal);
-    return fetcher(input, {
-      ...init,
-      redirect: "error",
-      signal: AbortSignal.any(signals),
-    });
+    try {
+      const response = await fetcher(input, {
+        ...init,
+        redirect: "error",
+        signal: AbortSignal.any(signals),
+      });
+      console.info("[MCP negotiation diagnostic]", {
+        method,
+        pathname,
+        status: response.status,
+        contentType: response.headers.get("content-type") ?? "",
+        redirectAttempted: response.redirected,
+      });
+      return response;
+    } catch (error) {
+      const exception =
+        error instanceof Error
+          ? { name: error.name, message: error.message }
+          : { name: "Unknown", message: String(error) };
+      console.error("[MCP negotiation diagnostic]", {
+        method,
+        pathname,
+        redirectAttempted: /redirect/i.test(exception.message),
+        exceptionName: exception.name,
+      });
+      throw error;
+    }
   };
 }
 
